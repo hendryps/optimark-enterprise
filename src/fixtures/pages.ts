@@ -18,6 +18,8 @@ import { ComposerPage } from '../pages/content-composer-page';
 import { DashboardPage } from '../pages/dashboard-page';
 import { ImageGeneratorPage } from '../pages/image-generator-page';
 import { MediaLibraryPage } from '../pages/media-library-page';
+import { MyWebsitePage, uniqueSite } from '../pages/my-website-page';
+import { WebsiteBuilderPage } from '../pages/website-builder-page';
 import { OnboardingPage } from '../pages/onboarding-page';
 import { ArticlesPage, uniqueTitle } from '../pages/seo-articles-page';
 import { SeoPage } from '../pages/seo-page';
@@ -30,6 +32,26 @@ export interface SampleArticle {
   page: ArticlesPage;
   /** Judul artikel. Ubah nilai ini kalau test mengganti judulnya, supaya pembersihan menghapus artikel yang benar. */
   title: string;
+}
+
+/**
+ * Pencatat website uji. Test yang membuat website lewat UI cukup memanggil `siteCleanup.track(id)`;
+ * semua website yang dicatat dihapus lewat API setelah test selesai (UI tidak punya tombol hapus).
+ */
+export interface SiteCleanup {
+  track: (id: string) => void;
+}
+
+/** Website uji (Start from Scratch, status Draft) yang dibuat fixture `sampleWebsite`. */
+export interface SampleWebsite {
+  id: string;
+  name: string;
+  description: string;
+  subdomain: string;
+  /** Halaman daftar/form/settings (tab yang sama dengan builder). */
+  list: MyWebsitePage;
+  /** Builder website ini, sudah terbuka. */
+  builder: WebsiteBuilderPage;
 }
 
 export interface PageFixtures {
@@ -48,6 +70,9 @@ export interface PageFixtures {
   brandHub: BrandHubPage;
   campaign: CampaignPage;
   billing: BillingPage;
+  myWebsite: MyWebsitePage;
+  siteCleanup: SiteCleanup;
+  sampleWebsite: SampleWebsite;
 }
 
 export const pagesTest = sessionsTest.extend<PageFixtures>({
@@ -71,6 +96,44 @@ export const pagesTest = sessionsTest.extend<PageFixtures>({
   brandHub: async ({ app }, use) => use(await new BrandHubPage(app).open()),
   campaign: async ({ app }, use) => use(await new CampaignPage(app).open()),
   billing: async ({ app }, use) => use(await new BillingPage(app).open()),
+
+  /** Daftar My Website yang sudah terbuka. */
+  myWebsite: async ({ app }, use) => use(await new MyWebsitePage(app).open()),
+
+  siteCleanup: async ({ app }, use, testInfo) => {
+    const ids = new Set<string>();
+    // Snapshot awal: website yang muncul selama test (walau test gagal sebelum sempat memanggil track)
+    // ikut dihapus. Aman karena test berjalan satu per satu (workers: 1).
+    const existing = new Set((await MyWebsitePage.listWebsites(app)).map((w) => w.id));
+    await use({ track: (id) => ids.add(id) });
+    try {
+      for (const site of await MyWebsitePage.listWebsites(app)) if (!existing.has(site.id)) ids.add(site.id);
+    } catch {
+      // daftar gagal dibaca: tetap hapus yang sudah dicatat
+    }
+    for (const id of ids) {
+      try {
+        await MyWebsitePage.deleteWebsite(app, id);
+      } catch (error) {
+        testInfo.annotations.push({
+          type: 'peringatan',
+          description: `Website uji ${id} gagal dihapus otomatis (DELETE /api/websites/${id}): ${String(error).slice(0, 120)}`,
+        });
+      }
+    }
+  },
+
+  /** Satu website uji baru (Scratch, Draft) dengan builder sudah terbuka. Dihapus otomatis setelah test. */
+  sampleWebsite: async ({ app, siteCleanup }, use) => {
+    const list = new MyWebsitePage(app);
+    const { name, subdomain } = uniqueSite();
+    const description = `Deskripsi ${name}`;
+    const id = await list.createScratch({ name, description, subdomain });
+    siteCleanup.track(id);
+    const builder = new WebsiteBuilderPage(app);
+    await builder.waitReady();
+    await use({ id, name, description, subdomain, list, builder });
+  },
 
   /** Daftar SEO > Articles yang sudah terbuka. */
   articles: async ({ app }, use) => use(await new ArticlesPage(app).openList()),
