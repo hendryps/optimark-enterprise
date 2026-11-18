@@ -36,7 +36,6 @@ export const QUICK_ACCESS: Record<string, string> = {
 /** Label kartu statistik (Inggris, Indonesia). */
 const CARD_CONTENT = ['Total Content', 'Total Konten'];
 const CARD_SCHEDULED = ['Scheduled Content', 'Konten Dijadwalkan'];
-export const CARD_ADS = ['Total Ads'];
 
 /** Menu sidebar yang ada di staging beserta URL tujuannya. */
 export const SIDEBAR: Record<string, string> = {

@@ -53,11 +53,6 @@ export class SeoPage extends BasePage {
     return this.buttonExact('Analyze');
   }
 
-  /** Panel tab yang sedang aktif. */
-  get activePanel(): Locator {
-    return this.page.getByRole('tabpanel');
-  }
-
   /** Penanda isi sebuah tab (lihat TAB_MARKERS). */
   tabMarker(name: string): Locator {
     const marker = TAB_MARKERS[name];

@@ -1,8 +1,10 @@
 /**
- * UI CHECKING: Media Library (MLCK-01 .. MLCK-59)
+ * UI CHECKING: Media Library (MLCK-01 .. MLCK-87)
  *
- * TUJUAN: memeriksa tampilan halaman Media Library di STAGING terhadap desain prototype
- *         https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG
+ * TUJUAN: memeriksa tampilan halaman Media Library di STAGING terhadap desain Figma
+ *         "[CA-OPT-DM] Media Library" https://www.figma.com/design/XVZMh3Z6BySuZINeDWL0Mo
+ *         (nilai awal diambil dari prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG, lalu dicocokkan ke Figma;
+ *          nilai yang hanya ada di Figma ada di grup N).
  *
  * Sumber nilai desain: tests/ui-compare/design-spec.ts (objek MEDIA). Desain berubah? Edit file itu saja.
  * Test fungsi (upload sungguhan, buat folder sungguhan) ada di tests/e2e/media-library/media-library.spec.ts.
@@ -27,6 +29,19 @@
  *   npm run test:ui -- media-library.spec.ts
  *   npm run test:ui -- --grep "MLCK-03"
  *   STRICT_LANGUAGE=true npm run test:ui -- media-library.spec.ts   (teks wajib Indonesia seperti desain)
+ *
+ * CARA MEMBACA TEST (untuk QA junior)
+ *   test("ID judul", async ({ halaman }) => {
+ *     // Cek: apa yang diperiksa, dengan bahasa sederhana
+ *     // Lolos kalau: hasil yang diharapkan
+ *     ...langkah otomatis (klik, isi, ukur)...
+ *   });
+ *   - expect(...)       = pengecekan. Kalau hasilnya tidak sesuai, test GAGAL = ada temuan untuk dev.
+ *   - expect.soft(...)  = pengecekan yang tidak menghentikan test, jadi semua selisih tercatat sekaligus.
+ *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
+ *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
+ *   - meta({ skip })    = belum bisa dites otomatis (alasannya tertulis), bukan berarti lolos.
+ *   - Angka dan teks desain diambil dari tests/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import fs from 'node:fs';
@@ -278,6 +293,8 @@ test.describe('UI Checking - Media Library', () => {
     test('MLCK-03 tinggi tombol Buat Folder dan Upload', meta({
       bug: 'Tombol Create Folder/Upload setinggi 44px (Figma: 36px)',
     }), async ({ mediaLibrary }) => {
+      // Cek: Tinggi tombol Buat Folder dan Upload.
+      // Lolos kalau: 36px seperti desain.
       const main = mainOf(mediaLibrary.page);
       await expectPx(btn(main, MEDIA.createFolder), 'height', TOKENS.controlHeight);
       await expectPx(btn(main, MEDIA.upload), 'height', TOKENS.controlHeight);
@@ -327,6 +344,8 @@ test.describe('UI Checking - Media Library', () => {
   // ===================================================================================
   test.describe('B. Tab tipe media', { tag: '@auto-ui' }, () => {
     test('MLCK-08 empat tab tersedia', async ({ mediaLibrary }) => {
+      // Cek: Tab tipe media.
+      // Lolos kalau: Ada 4 tab: Semua, Gambar, Video, Artikel.
       for (const [i, tab] of MEDIA.tabs.entries()) {
         await expect.soft(tabOf(mediaLibrary.page, i), `Tab "${tab.id}" harus ada`).toBeVisible();
       }
@@ -340,6 +359,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-10 tab Semua aktif di awal', async ({ mediaLibrary }) => {
+      // Cek: Tab yang aktif saat halaman dibuka.
+      // Lolos kalau: Tab Semua aktif, tab lain tidak.
       expect(await mediaLibrary.isActive(tabOf(mediaLibrary.page, 0))).toBe(true);
       for (const i of [1, 2, 3]) expect.soft(await mediaLibrary.isActive(tabOf(mediaLibrary.page, i)), `Tab ke-${i + 1} tidak boleh aktif di awal`).toBe(false);
     });
@@ -370,6 +391,8 @@ test.describe('UI Checking - Media Library', () => {
     test('MLCK-13 tab memakai semantik ARIA tab', meta({
       bug: 'Tab di staging berupa button biasa tanpa role=tab/tablist (desain: role=tablist > role=tab)',
     }), async ({ mediaLibrary }) => {
+      // Cek: Semantik aksesibilitas tab (untuk pembaca layar).
+      // Lolos kalau: Tab dibungkus role=tablist dan tiap tab ber-role=tab.
       const main = mainOf(mediaLibrary.page);
       await expect.soft(main.getByRole('tablist')).toHaveCount(1);
       await expect.soft(main.getByRole('tab')).toHaveCount(MEDIA.tabs.length);
@@ -406,6 +429,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-16 panel filter memuat grup Source dan Ratio', async ({ mediaLibrary }) => {
+      // Cek: Buka panel filter.
+      // Lolos kalau: Ada grup Source dan Ratio beserta pilihannya.
       const page = mediaLibrary.page;
       await openFilter(page);
       await expect.soft(visibleText(page, textRx(MEDIA.filterGroups.source.title))).toBeVisible();
@@ -476,6 +501,8 @@ test.describe('UI Checking - Media Library', () => {
     test('MLCK-21 panel filter tertutup dengan Escape', meta({
       bug: 'Panel filter tidak menutup dengan tombol Escape (Figma: menu titik-tiga/dropdown menutup dengan Escape)',
     }), async ({ mediaLibrary }) => {
+      // Cek: Buka panel filter lalu tekan Escape.
+      // Lolos kalau: Panel filter tertutup.
       const page = mediaLibrary.page;
       await openFilter(page);
       const source = visibleText(page, exactRx(MEDIA.filterGroups.source.options[0]));
@@ -485,6 +512,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-22 pilihan tampilan Grid dan List', async ({ mediaLibrary }) => {
+      // Cek: Tombol pilihan tampilan.
+      // Lolos kalau: Ada tombol Grid view dan List view; Grid aktif di awal.
       const [grid, list] = MEDIA.views.map((v) => mediaLibrary.page.getByRole('button', { name: textRx(v) }).first());
       await expect.soft(grid).toBeVisible();
       await expect.soft(list).toBeVisible();
@@ -493,6 +522,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-23 berpindah Grid dan List mengubah tombol aktif', async ({ mediaLibrary }) => {
+      // Cek: Klik List view lalu Grid view.
+      // Lolos kalau: Tombol yang aktif ikut berpindah.
       const page = mediaLibrary.page;
       const [grid, list] = MEDIA.views.map((v) => page.getByRole('button', { name: textRx(v) }).first());
       await list.click();
@@ -551,6 +582,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-27 Buat Folder nonaktif saat nama kosong', async ({ mediaLibrary }) => {
+      // Cek: Dialog Folder Baru dengan nama kosong.
+      // Lolos kalau: Tombol Buat Folder nonaktif.
       const dialog = await openFolderDialog(mediaLibrary.page);
       const create = btn(dialog, d.create);
       await expect.soft(create, 'Disabled saat nama kosong').toBeDisabled();
@@ -570,6 +603,8 @@ test.describe('UI Checking - Media Library', () => {
     test('MLCK-29 batas 60 karakter nama folder', meta({
       bug: 'Input nama folder menerima lebih dari 60 karakter (Figma: dipotong di 60)',
     }), async ({ mediaLibrary }) => {
+      // Cek: Ketik nama folder lebih dari 60 karakter.
+      // Lolos kalau: Isi terpotong di 60 karakter.
       const dialog = await openFolderDialog(mediaLibrary.page);
       const input = dialog.getByRole('textbox').first();
       await input.pressSequentially('A'.repeat(70));
@@ -578,6 +613,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-30 dialog Folder Baru ditutup Batal dan Escape', async ({ mediaLibrary }) => {
+      // Cek: Tutup dialog Folder Baru dengan Batal, lalu buka lagi dan tutup dengan Escape.
+      // Lolos kalau: Dialog tertutup di kedua cara dan tidak ada folder yang dibuat.
       const page = mediaLibrary.page;
       let dialog = await openFolderDialog(page);
       await btn(dialog, d.cancel).click();
@@ -688,6 +725,8 @@ test.describe('UI Checking - Media Library', () => {
     });
 
     test('MLCK-39 menghapus kata kunci mengembalikan daftar', async ({ mediaLibrary }) => {
+      // Cek: Cari kata yang tidak ada, lalu hapus kata kuncinya.
+      // Lolos kalau: Daftar media kembali seperti semula.
       const page = mediaLibrary.page;
       const before = await loadedAssetCount(page);
       const search = page.getByPlaceholder(textRx(MEDIA.searchPlaceholder));
@@ -1101,6 +1140,8 @@ test.describe('UI Checking - Media Library', () => {
       // ---------------------------------------------------------- tanpa data (run default)
       test.describe('tampilan', { tag: '@auto-ui' }, () => {
         test(id(69, 'halaman rapi'), known(69), async ({ mediaLibrary }) => {
+          // Cek: Halaman Media Library di ukuran layar ini.
+          // Lolos kalau: Tidak ada scroll ke samping, elemen tidak terpotong / menimpa, teks tidak pecah.
           await expectTidy(mediaLibrary.page, `Media Library ${where}`);
         });
 
@@ -1332,15 +1373,98 @@ test.describe('UI Checking - Media Library', () => {
   }
 
   // ===================================================================================
-  // J. BELUM AKTIF DI PROTOTYPE (dicatat supaya tidak terlupa)
+  // J. BELUM BISA DIUJI OTOMATIS (dicatat supaya tidak terlupa)
   // ===================================================================================
-  test.describe('J. Fitur belum aktif di desain', () => {
+  test.describe('J. Fitur belum bisa diuji otomatis', () => {
     test('MLCK-58 banner penyimpanan hampir penuh / penuh', meta({
-      skip: 'Di prototype STORAGE_UI_ENABLED=false (banner 80-99% "Penyimpanan Hampir Penuh", 100% "Penyimpanan Penuh" + tombol "Hapus Asset" belum diaktifkan)',
-    }), async () => {});
+      skip: 'Figma sudah punya desainnya ("Penyimpanan hampir penuh" sisa 8%, "Penyimpanan penuh"), tetapi butuh akun QA yang penyimpanannya > 80% dan kondisi itu belum bisa disimulasikan',
+    }), async () => {
+      // Cek: Banner penyimpanan di atas daftar media.
+      // Lolos kalau: Saat penyimpanan > 80% muncul banner oranye "Penyimpanan hampir penuh", saat 100% banner merah "Penyimpanan penuh".
+    });
 
     test('MLCK-59 pilih banyak aset dan hapus massal', meta({
-      skip: 'Di prototype BULK_UI_ENABLED=false (checkbox "Pilih semua aset", bar "n dipilih" + Hapus belum diaktifkan)',
-    }), async () => {});
+      skip: 'Belum ada di desain Figma maupun staging (checkbox "Pilih semua aset", bar "n dipilih" + Hapus)',
+    }), async () => {
+      // Cek: Memilih beberapa aset sekaligus lalu menghapusnya.
+      // Lolos kalau: Muncul bar "n dipilih" dengan tombol Hapus. (Belum ada di desain, jadi di-skip.)
+    });
+  });
+
+  // ===================================================================================
+  // N. NILAI DARI FIGMA TERBARU ([CA-OPT-DM] Media Library, dibaca 2026-11-18)
+  //    Figma: https://www.figma.com/design/XVZMh3Z6BySuZINeDWL0Mo
+  // ===================================================================================
+  test.describe('N. Figma terbaru', () => {
+    const widthBug = meta({ bug: 'Kolom konten staging 902px (Figma: 800px), diukur dari judul sampai tombol Upload' });
+    test('MLCK-83 lebar kolom konten 800px', { tag: ['@auto-ui', ...widthBug.tag], annotation: widthBug.annotation }, async ({ mediaLibrary }) => {
+      // Cek: Lebar area konten (dari tepi kiri judul "Media Library" sampai tepi kanan tombol Upload).
+      // Lolos kalau: Lebarnya 800px seperti Figma (toleransi 4px).
+      const page = mediaLibrary.page;
+      const h1 = await page.getByRole('heading', { level: 1, name: textRx(MEDIA.title) }).boundingBox();
+      const upload = await btn(mainOf(page), MEDIA.upload).boundingBox();
+      expect(h1 && upload, 'Judul dan tombol Upload harus terlihat').toBeTruthy();
+      const width = Math.round(upload!.x + upload!.width - h1!.x);
+      expect(Math.abs(width - MEDIA.figma.contentWidth), `Lebar kolom ${width}px, desain ${MEDIA.figma.contentWidth}px`).toBeLessThanOrEqual(4);
+    });
+
+    test('MLCK-84 kartu folder 191 x 98, sudut 16px', { tag: '@perlu-data-uji' }, async ({ mediaLibrary }) => {
+      // Cek: Ukuran kartu folder di tampilan Grid.
+      // Lolos kalau: Kartu folder 191 x 98 px dengan sudut membulat 16px (toleransi 4px). Di-skip kalau akun QA belum punya folder.
+      const page = mediaLibrary.page;
+      await waitList(page);
+      const folder = regionOf(page).getByRole('link').first();
+      test.skip((await folder.count()) === 0, 'Akun QA belum punya folder di staging');
+      const box = await folder.boundingBox();
+      expect.soft(Math.abs(box!.width - MEDIA.figma.folderCard.width), `Lebar kartu folder ${Math.round(box!.width)}px`).toBeLessThanOrEqual(4);
+      expect.soft(Math.abs(box!.height - MEDIA.figma.folderCard.height), `Tinggi kartu folder ${Math.round(box!.height)}px`).toBeLessThanOrEqual(4);
+      await expectPx(folder, 'border-top-left-radius', MEDIA.figma.folderCard.radius, 2);
+    });
+
+    test('MLCK-85 modal detail aset 1024 x 600', { tag: '@perlu-data-uji' }, async ({ mediaLibrary }) => {
+      // Cek: Klik sebuah aset untuk membuka detailnya.
+      // Lolos kalau: Modal detail berukuran 1024 x 600 (desktop). Di-skip kalau akun QA belum punya media.
+      const page = mediaLibrary.page;
+      await needAssets(page);
+      await firstCard(page).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      const box = await dialog.boundingBox();
+      expect.soft(Math.abs(box!.width - MEDIA.figma.detailModal.width), `Lebar modal ${Math.round(box!.width)}px`).toBeLessThanOrEqual(4);
+      expect.soft(Math.abs(box!.height - MEDIA.figma.detailModal.height), `Tinggi modal ${Math.round(box!.height)}px`).toBeLessThanOrEqual(4);
+      await page.keyboard.press('Escape');
+    });
+
+    test('MLCK-86 dialog Pindahkan Media lebar 640px', { tag: '@perlu-data-uji' }, async ({ mediaLibrary }) => {
+      // Cek: Buka menu aset lalu pilih "Pindah ke folder".
+      // Lolos kalau: Dialog Pindahkan Media lebarnya 640px; ditutup lagi dengan Batal (tidak ada yang dipindah).
+      const page = mediaLibrary.page;
+      await needAssets(page);
+      await openFirstAssetMenu(page);
+      await page.getByRole('menuitem', { name: textRx(MEDIA.assetMenu.items[0]) }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      const box = await dialog.boundingBox();
+      expect.soft(Math.abs(box!.width - MEDIA.figma.moveDialogWidth), `Lebar dialog ${Math.round(box!.width)}px`).toBeLessThanOrEqual(4);
+      await btn(dialog, MEDIA.moveDialog.cancel).click();
+    });
+
+    test('MLCK-87 drag & drop tidak tersedia di handphone', { tag: '@auto-ui' }, async ({ mediaLibrary }) => {
+      // Cek: Di layar HP (390px), coba "drag" file ke halaman.
+      // Lolos kalau: Overlay "Lepaskan File untuk Upload" TIDAK muncul (Figma: drag & drop hanya di desktop dan tablet,
+      //              di HP upload lewat tombol Upload).
+      const page = mediaLibrary.page;
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload();
+      await expect(btn(mainOf(page), MEDIA.upload)).toBeVisible({ timeout: 20_000 });
+      await page.evaluate(() => {
+        const data = new DataTransfer();
+        data.items.add(new File(['x'], 'drag.png', { type: 'image/png' }));
+        document.body.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: data }));
+        document.body.dispatchEvent(new DragEvent('dragover', { bubbles: true, dataTransfer: data }));
+      });
+      await page.waitForTimeout(800);
+      await expect(page.getByText(textRx(MEDIA.dropOverlay))).toHaveCount(0);
+    });
   });
 });

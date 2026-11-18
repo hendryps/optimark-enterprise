@@ -231,10 +231,6 @@ export class WebsiteBuilderPage extends BasePage {
     return this.page.getByPlaceholder('https://...').first();
   }
 
-  get canonicalUrl(): Locator {
-    return this.page.getByPlaceholder('https://...').nth(1);
-  }
-
   get saveSettingsButton(): Locator {
     return this.buttonExact('Save settings');
   }

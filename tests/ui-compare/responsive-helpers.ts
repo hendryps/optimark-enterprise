@@ -2,7 +2,7 @@
  * Helper pengecekan TAMPILAN RESPONSIF (tablet dan handphone) untuk test di folder ui-compare.
  *
  * Tujuan: memastikan UI/UX tetap rapi di layar kecil dan menu-menunya tidak berantakan.
- * Dipakai oleh ui-compare/brand-hub-responsive.spec.ts dan ui-checking/media-library.spec.ts (grup M).
+ * Dipakai oleh ui-checking/brand-hub.spec.ts (grup J) dan ui-checking/media-library.spec.ts (grup M).
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 

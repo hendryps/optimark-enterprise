@@ -1,18 +1,46 @@
 # UI Checking
 
-Pengecekan tampilan **Media Library** dan **Auth** di staging terhadap desain prototype
-(https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG).
+Pengecekan tampilan **Media Library**, **Brand Hub**, **Image Generator**, dan **Auth** di staging terhadap desainnya:
+
+- Media Library: Figma **[CA-OPT-DM] Media Library** https://www.figma.com/design/XVZMh3Z6BySuZINeDWL0Mo (sebelumnya prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG)
+- Auth: teks staging English + Bahasa Indonesia (belum ada Figma khusus)
+- Brand Hub: Figma **[CA-OPT-DM] Brand Hub** https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL
+- Image Generator: Figma **[CA-OPT-DM] Image Generator** https://www.figma.com/design/Ip8jC77aoZAfOdrZ8e2dMt
 
 | File | Isi | ID test |
 |---|---|---|
 | `auth.spec.ts` | Login, Register, Forgot Password, Verify Email, ganti bahasa, alur email (Mailsac), tablet/HP. Lihat bagian **Auth** di bawah | AUCK-01 .. AUCK-45 |
-| `media-library.spec.ts` | Cek UI desktop, alur data, dan tablet/handphone (MLCK-69..82 dijalankan di 4 ukuran layar) | MLCK-01 .. MLCK-82 |
+| `media-library.spec.ts` | Cek UI desktop, alur data, dan tablet/handphone (MLCK-69..82 dijalankan di 4 ukuran layar) | MLCK-01 .. MLCK-87 |
+| `brand-hub.spec.ts` | Brand Hub vs Figma: header, tab, Overview, state error, Brand Profile, Visual Identity, Customer Persona, Guardrails, Content Themes, tablet/handphone (BHCK-60..71 di 4 ukuran layar). Lihat bagian **Brand Hub** di bawah | BHCK-01 .. BHCK-71 |
+| `image-generator.spec.ts` | Image Generator vs Figma: tab, chip kategori, grid template, detail template, kotak prompt, Use template, Riwayat, tablet/handphone (IGCK-50..58 di 4 ukuran layar). Lihat bagian **Image Generator** di bawah | IGCK-01 .. IGCK-58 |
 
-Nilai desain (teks, ukuran, urutan) ada di `../ui-compare/design-spec.ts` (objek `MEDIA`), helper di `../ui-compare/ui-helpers.ts`.
+Nilai desain (teks, ukuran, urutan) ada di `../ui-compare/design-spec.ts` (objek `MEDIA`, `BRAND_HUB`, `IMAGE_GEN`, `AUTH`),
+helper di `../ui-compare/ui-helpers.ts` dan `../ui-compare/responsive-helpers.ts`. Desain berubah? Edit `design-spec.ts` saja.
+
+## Cara membaca test (untuk QA junior)
+
+Setiap test diawali dua baris komentar dengan bahasa sederhana:
+
+```ts
+test("BHCK-24 hint \"Minimal 20 karakter.\" dan penghitung n/200", async ({ brandHub }) => {
+  // Cek: Teks bantuan dan penghitung karakter Deskripsi.
+  // Lolos kalau: Ada "Minimal 20 karakter." dan penghitung "n/200" yang ikut berubah saat mengetik.
+  ...
+});
+```
+
+- **Cek** = apa yang diperiksa. **Lolos kalau** = hasil yang diharapkan.
+- `expect(...)` = pengecekan; kalau tidak sesuai, test gagal (ada temuan untuk dev).
+- `expect.soft(...)` = pengecekan yang tidak menghentikan test, jadi semua selisih tercatat sekaligus.
+- `meta({ bug })` = selisih yang sudah dilaporkan; test sengaja diharapkan gagal. Kalau tiba-tiba lolos, dev sudah memperbaiki: hapus tanda bug-nya.
+- `meta({ skip })` = belum bisa dites otomatis (alasan tertulis), bukan berarti lolos.
 
 ## Cara jalan
 
 ```bash
+npm run test:ui -- brand-hub.spec.ts              # semua cek Brand Hub (desktop + tablet/HP)
+npm run test:ui -- --grep "BHCK-30"               # satu test Brand Hub
+npm run test:ui -- image-generator.spec.ts        # semua cek Image Generator (desktop + tablet/HP)
 npm run test:ui -- media-library.spec.ts          # semua cek Media Library
 npm run test:ui -- --grep "MLCK-03"               # satu test
 STRICT_LANGUAGE=true npm run test:ui -- media-library.spec.ts   # teks wajib Indonesia seperti desain
@@ -20,7 +48,7 @@ npm run test:ui:destructive -- media-library.spec.ts   # + grup L (upload/buat/p
 npm run report:ui                                 # laporan HTML
 ```
 
-## Kelompok test
+## Kelompok test (Media Library)
 
 | Grup | ID | Yang dicek |
 |---|---|---|
@@ -33,10 +61,11 @@ npm run report:ui                                 # laporan HTML
 | G. Folder | 49-51 | menu folder, hanya di tab Semua, tombol kembali |
 | H. Video | 52 | badge durasi |
 | I. Responsif | 53-57 | tanpa scroll horizontal (1440/768/390), elemen di mobile, toolbar sticky |
-| J. Belum aktif | 58-59 | banner penyimpanan dan pilih massal (dimatikan di prototype), di-skip |
+| J. Belum bisa diuji otomatis | 58-59 | banner penyimpanan (sudah ada di Figma, butuh akun dengan penyimpanan > 80%) dan pilih massal (belum ada di desain), di-skip |
 | K. Route | 60 | `/media-library` lewat URL langsung dan menu sidebar |
 | M. Tablet & Handphone | 69-82 | per ukuran layar (tablet 768, handphone 390, handphone kecil 360, landscape 844x390): halaman rapi, header, tab, filter, Grid/List, dialog Folder Baru dan Upload, pencarian kosong, area sentuh. Dengan data (`@destructive`): kartu + aksi tanpa hover, List view, menu dan isi folder, dialog Pindahkan dan konfirmasi hapus, detail aset |
 | L. Alur data (`@destructive`) | 61-68 | validasi nama (karakter khusus, duplikat), buat folder, hapus folder, upload jpg, upload mp4, pindah ke folder, hapus media |
+| N. Figma terbaru | 83-87 | lebar kolom konten 800px, kartu folder 191x98, modal detail 1024x600, dialog Pindahkan 640px, drag & drop tidak tersedia di HP |
 
 ## Tag (dari mind map QA)
 
@@ -86,6 +115,73 @@ Test dengan data menyiapkan folder + gambar di ukuran desktop lalu kembali ke uk
 
 Run default aman: tidak ada yang disimpan/dihapus; dialog selalu ditutup, konfirmasi hapus tidak pernah dikonfirmasi.
 Hanya grup L (`npm run test:ui:destructive`) yang mengubah data, dan selalu dibersihkan lagi.
+
+---
+
+# Brand Hub (`brand-hub.spec.ts`)
+
+Desain acuan: Figma **[CA-OPT-DM] Brand Hub** (https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL), halaman
+Overview, Brand profile, Visual identity, Customer persona, Guardrails, Content themes (frame desktop 1440,
+tablet 768, mobile 375 + Empty/Error state + catatan perilaku). Nilai desain ada di `../ui-compare/design-spec.ts`
+(objek `BRAND_HUB`). Menggantikan cek Brand Hub lama BHUI/BHRS (file lamanya sudah dihapus).
+
+```bash
+npm run test:ui -- brand-hub.spec.ts               # semua
+npm run test:ui -- --grep "BHCK-3[0-1]"            # dialog Buang Perubahan
+npm run test:ui -- --grep "Tablet & Handphone"     # grup J saja
+```
+
+| Grup | ID | Yang dicek |
+|---|---|---|
+| A. Header & navigasi | 01-05 | judul 24px/500 #535862, breadcrumb "Brand Hub / tab", menu titik-tiga + Reset (batal), URL per tab + buka langsung |
+| B. Tab | 06-12 | 6 tab + urutan, Social Links dihapus, Overview aktif default, tinggi 36 / 14px/600 / warna aktif-tidak aktif, ikon 20px, kolom 768px, tab menempel saat scroll |
+| C. Overview | 13-19 | kartu per bagian, grid 2 kolom, judul 16px/600, badge status, teks kartu kosong, tombol Edit/Tambah, aksi kartu membuka tab |
+| D. State error | 20-21 | API `/api/brand-hub` gagal -> "Gagal Memuat Brand Hub" + Coba Lagi, Coba Lagi memuat ulang |
+| E. Brand Profile | 22-32 | label + tanda wajib/opsional, tata letak, hint + penghitung n/200, maks 200, Batal/Simpan nonaktif, Batal mengembalikan data, Nama kosong & Deskripsi < 20 ditolak, dialog "Buang Perubahan?" (isi, Buang, Batal/Esc), daftar industri |
+| F. Visual Identity | 33-44 | 3 bagian + deskripsi, aturan logo, logo format salah / > 2 MB ditolak, maks 5 warna, peran Primary/Secondary/Neutral, hex otomatis "#", hex tidak valid, tombol hapus per kartu, pemilih font, Batal/Simpan nonaktif |
+| G. Customer Persona | 45-49 | judul + deskripsi, Tambah Persona / Isi Manual, dialog Persona (kolom + maks 60), validasi, kartu persona (`@perlu-data-uji`) |
+| H. Guardrails | 50-51 | judul/deskripsi/Edit, daftar Do dan Don't |
+| I. Content Themes | 52-54 | judul/deskripsi/Tambah Tema, dialog Tambah Tema, validasinya |
+| J. Tablet & Handphone | 60-71 | per ukuran layar: Overview rapi, judul + menu, tab satu baris bisa digeser, tiap tab rapi, kartu 1 kolom (HP) / 2 kolom (tablet), menu Reset, form Brand Profile (HP bertumpuk), Batal/Simpan terjangkau, dialog Buang Perubahan, Visual Identity 5 warna, dialog Persona, area sentuh |
+
+Semua aman: perubahan form selalu dibatalkan (Batal), dialog ditutup, Reset/Hapus tidak pernah dikonfirmasi.
+BHCK-36/37 hanya memilih file logo yang memang ditolak dan tidak pernah menekan Simpan.
+
+Bug terkonfirmasi (2026-11-18) ditulis di objek `BUG` / `NOT_READY_*` dan `KNOWN_BUGS_MOBILE` di atas file:
+tombol titik-tiga tanpa nama aksesibel + teks "Reset Brand Hub", tab Social Links masih ada, tab tidak menempel saat scroll,
+daftar industri, deskripsi Warna (Primary wajib), Primary/Secondary tanpa tombol hapus, maks Nama Persona 80,
+Guardrails dan Content Themes masih "being prepared", area sentuh < 32px, dialog Persona terlalu tinggi di HP.
+
+---
+
+# Image Generator (`image-generator.spec.ts`)
+
+Desain acuan: Figma **[CA-OPT-DM] Image Generator** (https://www.figma.com/design/Ip8jC77aoZAfOdrZ8e2dMt), halaman
+Template, Use template, dan Generate image (desktop 1440, tablet 768, mobile 375). Nilai desain di `../ui-compare/design-spec.ts`
+(objek `IMAGE_GEN`). Menggantikan cek Template lama TPLUI (file lamanya sudah dihapus).
+
+```bash
+npm run test:ui -- image-generator.spec.ts            # semua
+npm run test:ui -- --grep "IGCK-2[4-9]"               # grup Use template
+npm run test:ui -- --grep "Image Generator H"         # grup H (tablet/HP) saja
+```
+
+| Grup | ID | Yang dicek |
+|---|---|---|
+| A. Header & tab | 01-04 | breadcrumb "Image Generator / tab", tab Template + Riwayat (urutan, aktif default), tinggi 36 / 14px/600 / warna / ikon, kolom konten 1112px |
+| B. Chip kategori | 05-09 | daftar kategori Figma, "Semua" pertama + aktif, satu chip aktif, chip 36px 14/600 + ikon, kategori video tidak tampil |
+| C. Grid template | 10-13 | gambar termuat, jarak 8px + sudut membulat, tombol Gunakan saat hover, Muat lebih banyak |
+| D. Detail template | 14-16 | modal 1024x600, isi (pratinjau, Cara pakai 4 langkah, Gunakan Template, tutup), tutup dengan X/Escape |
+| E. Kotak prompt | 17-23 | 640px melayang di tengah bawah, upload 72x72, placeholder 16px, tombol "n / Gambar" (nonaktif saat kosong), toolbar Model/1:1/1K/Sedang/jumlah, tanpa "Advanced settings", toggle Brand Hub |
+| F. Use template | 24-29 | strip template + hapus + instruksi opsional, upload foto produk Wajib, menu perangkat/Media Library, picker Media Library 720px, dialog "Ganti template?" (Batal), hapus template |
+| G. Riwayat | 30-32 | cari + Status + Tanggal, state kosong, kartu riwayat (`@perlu-data-uji`) |
+| H. Tablet & Handphone | 50-58 | per ukuran layar: halaman rapi, tab (HP dibagi dua), chip satu baris digeser, kotak prompt muat, detail template (HP bertumpuk), menu + picker, dialog Ganti template, Riwayat, area sentuh |
+
+Aman: tombol Generate **tidak pernah** diklik (tanpa token), template selalu dilepas lagi, dialog ditutup.
+
+Bug terkonfirmasi (2026-11-18) di objek `BUG` dan `KNOWN_BUGS_MOBILE` di atas file: sidebar tidak diciutkan
+(grid 1048px vs 1112px), chip kategori berbeda, toolbar tanpa 1K/Sedang/jumlah, ada baris "Advanced settings",
+Riwayat tanpa cari/Status/Tanggal, area sentuh breadcrumb dan "Advanced settings" < 32px.
 
 ---
 

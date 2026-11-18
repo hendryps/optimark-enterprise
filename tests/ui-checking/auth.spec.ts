@@ -25,6 +25,19 @@
  *   npm run test:ui -- auth.spec.ts
  *   npm run test:ui -- --grep "AUCK-10"
  *   npm run test:ui:destructive -- auth.spec.ts      (+ alur daftar, verifikasi email, reset password)
+ *
+ * CARA MEMBACA TEST (untuk QA junior)
+ *   test("ID judul", async ({ halaman }) => {
+ *     // Cek: apa yang diperiksa, dengan bahasa sederhana
+ *     // Lolos kalau: hasil yang diharapkan
+ *     ...langkah otomatis (klik, isi, ukur)...
+ *   });
+ *   - expect(...)       = pengecekan. Kalau hasilnya tidak sesuai, test GAGAL = ada temuan untuk dev.
+ *   - expect.soft(...)  = pengecekan yang tidak menghentikan test, jadi semua selisih tercatat sekaligus.
+ *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
+ *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
+ *   - meta({ skip })    = belum bisa dites otomatis (alasannya tertulis), bukan berarti lolos.
+ *   - Angka dan teks desain diambil dari tests/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import { expect, meta, test } from '../../src/fixtures';
@@ -113,6 +126,8 @@ test.describe('UI Checking - Auth', () => {
   // ===================================================================================
   test.describe('A. Route dan prasyarat', { tag: '@auto-ui' }, () => {
     test('AUCK-01 route /login menampilkan halaman Login', known('AUCK-01'), async ({ auth }) => {
+      // Cek: Buka alamat /login secara langsung.
+      // Lolos kalau: Halaman Login tampil (judul + kolom email & password), tidak dialihkan ke halaman lain.
       const page = auth.page;
       await auth.openLogin();
       await expect(page).toHaveURL(/\/login\/?$/);
@@ -121,6 +136,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-02 route /register menampilkan halaman Register', known('AUCK-02'), async ({ auth }) => {
+      // Cek: Buka alamat /register secara langsung.
+      // Lolos kalau: Halaman Register tampil dengan form pendaftaran.
       const page = auth.page;
       await auth.openRegister();
       await expect(page).toHaveURL(/\/register\/?$/);
@@ -128,6 +145,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-03 route /forgot-password menampilkan halaman Reset Password', known('AUCK-03'), async ({ forgotPage }) => {
+      // Cek: Buka alamat /forgot-password secara langsung.
+      // Lolos kalau: Halaman Reset Password tampil dengan kolom email.
       const page = forgotPage.page;
       await forgotPage.goto('/forgot-password');
       await expect(page).toHaveURL(/\/forgot-password\/?$/);
@@ -171,6 +190,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-06 elemen halaman Login lengkap dan berurutan', known('AUCK-06'), async ({ auth }) => {
+      // Cek: Semua elemen di halaman Login ada dan urutannya dari atas ke bawah sesuai desain.
+      // Lolos kalau: Judul, kolom Email, kolom Password, tombol Sign In, tautan, dan tombol Google tampil berurutan.
       const page = auth.page;
       const l = AUTH.login;
       const items: [string, Locator][] = [
@@ -196,6 +217,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-07 atribut kolom login (wajib, autocomplete, placeholder, password tersembunyi)', known('AUCK-07'), async ({ auth }) => {
+      // Cek: Atribut teknis kolom login (wajib diisi, tipe email/password, autocomplete).
+      // Lolos kalau: Kolom email bertipe email dan wajib; kolom password bertipe password (huruf tersembunyi) dan wajib.
       const page = auth.page;
       const email = field(page, AUTH.login.email);
       const password = field(page, AUTH.login.password);
@@ -210,6 +233,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-08 tombol mata menampilkan dan menyembunyikan password', known('AUCK-08'), async ({ auth }) => {
+      // Cek: Klik ikon mata di kolom password.
+      // Lolos kalau: Klik pertama: password terlihat. Klik kedua: password tersembunyi lagi.
       const page = auth.page;
       const password = field(page, AUTH.login.password);
       await password.fill('Rahasia#123');
@@ -252,6 +277,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-12 tautan Forgot password dan Register', known('AUCK-12'), async ({ auth }) => {
+      // Cek: Tautan 'Forgot password' dan 'Register' di halaman Login.
+      // Lolos kalau: Masing-masing membuka halaman yang benar.
       const page = auth.page;
       await link(page, AUTH.login.forgot).click();
       await expect(page).toHaveURL(/\/forgot-password/);
@@ -280,6 +307,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-14 elemen halaman Reset Password', known('AUCK-14'), async ({ forgotPage }) => {
+      // Cek: Elemen halaman Reset Password.
+      // Lolos kalau: Judul, penjelasan, kolom email, tombol kirim, dan tautan kembali ke Login tampil.
       const page = forgotPage.page;
       const f = AUTH.forgot;
       await expect.soft(heading(page)).toHaveText(exactRx(f.heading));
@@ -294,6 +323,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-15 email kosong ditolak', known('AUCK-15'), async ({ forgotPage }) => {
+      // Cek: Klik kirim di Reset Password tanpa mengisi email.
+      // Lolos kalau: Muncul pesan bahwa email wajib diisi; tidak ada email yang dikirim.
       const page = forgotPage.page;
       await button(page, AUTH.forgot.submit).click();
       expect.soft(await isInvalid(field(page, AUTH.forgot.email)), 'Kolom email ditandai tidak valid').toBe(true);
@@ -301,6 +332,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-16 format email salah ditolak', known('AUCK-16'), async ({ forgotPage }) => {
+      // Cek: Isi email dengan format salah (mis. 'abc') lalu kirim.
+      // Lolos kalau: Muncul pesan format email salah.
       const page = forgotPage.page;
       await field(page, AUTH.forgot.email).fill('salahformat');
       await button(page, AUTH.forgot.submit).click();
@@ -324,6 +357,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-18 Back to sign in kembali ke Login', known('AUCK-18'), async ({ forgotPage }) => {
+      // Cek: Klik 'Back to sign in' di halaman Reset Password.
+      // Lolos kalau: Kembali ke halaman Login.
       const page = forgotPage.page;
       await link(page, AUTH.forgot.back).click();
       await expect(page).toHaveURL(/\/login/);
@@ -368,6 +403,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-20 atribut kolom register (wajib, tipe, autocomplete, placeholder)', known('AUCK-20'), async ({ registerPage }) => {
+      // Cek: Atribut teknis kolom Register (wajib, tipe email/password).
+      // Lolos kalau: Semua kolom wajib bertanda wajib dan tipe kolomnya benar.
       const page = registerPage.page;
       const r = AUTH.register;
       const spec: [Label, Label, string, string][] = [
@@ -397,6 +434,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-22 format email salah ditolak', known('AUCK-22'), async ({ registerPage }) => {
+      // Cek: Isi email dengan format salah di Register lalu kirim.
+      // Lolos kalau: Muncul pesan format email salah; akun tidak dibuat.
       const page = registerPage.page;
       await registerPage.fillForm('Qa Test', 'qa-tanpa-at', 'Kuat#1234a');
       await button(page, AUTH.register.submit).click();
@@ -419,6 +458,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-24 konfirmasi password beda menampilkan pesan', known('AUCK-24'), async ({ registerPage }) => {
+      // Cek: Isi Password dan Confirm Password dengan isi yang berbeda.
+      // Lolos kalau: Muncul pesan bahwa konfirmasi password tidak sama.
       const page = registerPage.page;
       await registerPage.fillForm('Qa Test', `qa.konfirmasi.${Date.now()}@mailsac.com`, 'Kuat#1234a', 'Beda#1234a');
       await button(page, AUTH.register.submit).click();
@@ -429,6 +470,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-25 tombol mata di Password dan Confirm Password bekerja sendiri-sendiri', known('AUCK-25'), async ({ registerPage }) => {
+      // Cek: Ikon mata di Password dan di Confirm Password.
+      // Lolos kalau: Klik mata di satu kolom hanya membuka kolom itu, kolom lain tetap tersembunyi.
       const page = registerPage.page;
       const pw = field(page, AUTH.register.password);
       const confirm = field(page, AUTH.register.confirm);
@@ -444,6 +487,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-26 tautan Sign In kembali ke Login', known('AUCK-26'), async ({ registerPage }) => {
+      // Cek: Klik tautan 'Sign In' di halaman Register.
+      // Lolos kalau: Kembali ke halaman Login.
       const page = registerPage.page;
       await link(page, AUTH.register.signIn).click();
       await expect(page).toHaveURL(/\/login/);
@@ -463,6 +508,8 @@ test.describe('UI Checking - Auth', () => {
   // ===================================================================================
   test.describe('E. Ganti bahasa', { tag: '@auto-ui' }, () => {
     test('AUCK-28 pemilih bahasa ada di semua halaman auth dengan 2 pilihan', known('AUCK-28'), async ({ auth }) => {
+      // Cek: Pemilih bahasa di semua halaman auth.
+      // Lolos kalau: Ada di Login, Register, Forgot Password, Verify Email, dengan 2 pilihan: English dan Bahasa Indonesia.
       const page = auth.page;
       for (const path of ['/login', '/register', '/forgot-password', '/verify-email']) {
         await auth.goto(path);
@@ -475,6 +522,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-29 Login dalam Bahasa Indonesia', known('AUCK-29'), async ({ auth }) => {
+      // Cek: Ganti bahasa ke Bahasa Indonesia di halaman Login.
+      // Lolos kalau: Semua teks Login berubah ke Bahasa Indonesia.
       const page = auth.page;
       await auth.openLogin();
       await setLanguage(page, 'id');
@@ -492,6 +541,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-30 bahasa tetap saat pindah halaman dan reload', known('AUCK-30'), async ({ auth }) => {
+      // Cek: Setelah pilih Bahasa Indonesia, pindah halaman lalu reload.
+      // Lolos kalau: Bahasa tetap Indonesia (tidak kembali ke English).
       const page = auth.page;
       await auth.openLogin();
       await setLanguage(page, 'id');
@@ -527,6 +578,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-32 aturan password register dalam Bahasa Indonesia', known('AUCK-32'), async ({ registerPage }) => {
+      // Cek: Daftar aturan password di Register saat Bahasa Indonesia.
+      // Lolos kalau: Semua aturan (jumlah karakter, huruf besar, angka, dll.) tertulis dalam Bahasa Indonesia.
       const page = registerPage.page;
       await registerPage.open();
       await setLanguage(page, 'id');
@@ -538,6 +591,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-33 pesan error login salah dalam Bahasa Indonesia', known('AUCK-33'), async ({ auth }) => {
+      // Cek: Login dengan password salah saat Bahasa Indonesia.
+      // Lolos kalau: Pesan error login tampil dalam Bahasa Indonesia.
       const page = auth.page;
       await auth.openLogin();
       await setLanguage(page, 'id');
@@ -580,6 +635,8 @@ test.describe('UI Checking - Auth', () => {
     });
 
     test('AUCK-36 kembali ke English', known('AUCK-36'), async ({ auth }) => {
+      // Cek: Kembalikan bahasa ke English.
+      // Lolos kalau: Semua teks kembali ke English (supaya test lain tidak terpengaruh).
       const page = auth.page;
       await auth.openLogin();
       await setLanguage(page, 'id');
@@ -667,6 +724,8 @@ test.describe('UI Checking - Auth', () => {
       });
 
       test(id(41, 'Login rapi'), k(41), async ({ auth }) => {
+        // Cek: Halaman Login di ukuran layar ini.
+        // Lolos kalau: Tidak ada scroll ke samping, elemen tidak terpotong / saling menimpa, teks tidak pecah.
         const page = auth.page;
         await auth.openLogin();
         await expect(heading(page)).toBeVisible();
@@ -679,6 +738,8 @@ test.describe('UI Checking - Auth', () => {
       });
 
       test(id(42, 'Register rapi (dengan daftar aturan password)'), k(42), async ({ registerPage }) => {
+        // Cek: Halaman Register (termasuk daftar aturan password) di ukuran layar ini.
+        // Lolos kalau: Semua kolom dan aturan password muat dan rapi.
         const page = registerPage.page;
         await registerPage.open();
         await field(page, AUTH.register.password).fill('abc');
@@ -690,6 +751,8 @@ test.describe('UI Checking - Auth', () => {
       });
 
       test(id(43, 'Forgot Password dan layar Email Sent rapi'), k(43), async ({ forgotPage }) => {
+        // Cek: Halaman Forgot Password dan layar 'Email Sent' di ukuran layar ini.
+        // Lolos kalau: Kedua layar rapi dan tombolnya terjangkau.
         const page = forgotPage.page;
         await forgotPage.open();
         await expectTidy(page, `Forgot Password ${vp.name}`);
@@ -701,6 +764,8 @@ test.describe('UI Checking - Auth', () => {
       });
 
       test(id(44, 'Verify Email (tanpa dan dengan token) rapi'), k(44), async ({ auth }) => {
+        // Cek: Halaman Verify Email (tanpa token dan dengan token) di ukuran layar ini.
+        // Lolos kalau: Keduanya rapi, tidak ada elemen yang keluar layar.
         const page = auth.page;
         await auth.goto('/verify-email');
         await expect(heading(page)).toBeVisible();
@@ -711,6 +776,8 @@ test.describe('UI Checking - Auth', () => {
       });
 
       test(id(45, 'area sentuh cukup besar di Login dan Register'), k(45), async ({ auth }) => {
+        // Cek: Ukuran tombol/tautan/kolom di Login dan Register.
+        // Lolos kalau: Semua minimal 32px supaya nyaman diketuk jari.
         const page = auth.page;
         for (const path of ['/login', '/register']) {
           await auth.goto(path);

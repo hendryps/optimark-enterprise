@@ -1,11 +1,17 @@
 /**
- * DESIGN SPEC = "kunci jawaban" dari Figma / prototype UX untuk Brand Hub, Template, dan Media Library.
+ * DESIGN SPEC = "kunci jawaban" dari Figma untuk test di tests/ui-checking/ (Brand Hub, Image Generator,
+ * Media Library, Auth).
  *
- * Sumber: artifact prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG
+ * Sumber:
+ *  - Brand Hub       : Figma "[CA-OPT-DM] Brand Hub"        https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL
+ *  - Image Generator : Figma "[CA-OPT-DM] Image Generator"  https://www.figma.com/design/Ip8jC77aoZAfOdrZ8e2dMt
+ *  - Media Library   : Figma "[CA-OPT-DM] Media Library"    https://www.figma.com/design/XVZMh3Z6BySuZINeDWL0Mo
+ *                      (nilai awal dari prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG, sudah dicocokkan ke Figma)
+ *  - Auth            : teks staging English + Bahasa Indonesia (belum ada Figma khusus)
  *
  * Cara pakai (untuk QA junior):
  *  - File ini HANYA berisi data (teks, ukuran) yang di-desain oleh tim UX.
- *  - Test di folder ini membandingkan UI staging (hasil kerja dev) dengan nilai-nilai di sini.
+ *  - Test di tests/ui-checking/ membandingkan UI staging (hasil kerja dev) dengan nilai-nilai di sini.
  *  - Kalau desain berubah, cukup ubah angka/teks DI SINI. Kode test tidak perlu disentuh.
  *
  * Catatan bahasa:
@@ -77,7 +83,6 @@ export const BRAND_HUB = {
 
   /** Dialog "Tambah Tema" (Content Themes). */
   themeDialog: {
-    titleAdd: L('Tambah Tema', 'Add Theme'),
     description: L('Tema dipakai AI sebagai arah saat menyusun konten.', 'The theme guides how AI structures content.'),
     nameLabel: L('Nama Tema', 'Theme Name'),
     nameMax: 40,
@@ -92,9 +97,127 @@ export const BRAND_HUB = {
     save: L('Simpan', 'Save'),
   },
 
+  // -----------------------------------------------------------------------------------
+  // Nilai di bawah ini dari Figma "[CA-OPT-DM] Brand Hub" (file e4nIDyITffNKlmeUeaSEfL, dibaca 2026-11-18).
+  // Dipakai oleh tests/ui-checking/brand-hub.spec.ts (BHCK-xx).
+  // -----------------------------------------------------------------------------------
+  /** Tab Overview (selalu pertama, aktif saat Brand Hub dibuka). */
+  overviewTab: L('Overview'),
+  /** Warna teks (Figma token): judul h1, tab aktif, tab tidak aktif. Latar tab aktif bg-secondary. */
+  colors: {
+    title: 'rgb(83, 88, 98)', // #535862 text-secondary
+    tabActive: 'rgb(83, 88, 98)', // #535862
+    tabInactive: 'rgb(113, 118, 128)', // #717680 text-quaternary
+    tabActiveBg: 'rgb(250, 250, 250)', // #FAFAFA bg-secondary
+  },
+  /** Ukuran (px) dari Figma. */
+  size: { tabFont: 14, tabWeight: 600, tabIcon: 20, cardTitleFont: 16, cardTitleWeight: 600, sectionTitleFont: 16 },
+  /** Bagian URL per tab (Figma: optimark.ai/client-area/brand-hub/<slug>; staging tanpa /client-area). */
+  slugs: ['overview', 'brand-profile', 'visual-identity', 'customer-persona', 'guardrails', 'content-themes'],
+
+  /** Overview: satu kartu per bagian, grid 2 kolom di desktop/tablet, 1 kolom di handphone. */
+  overview: {
+    cards: [
+      L('Brand Profile'),
+      L('Visual Identity'),
+      L('Customer Persona', 'Customer Persona', 'Customer Profiles'),
+      L('Guardrails'),
+      L('Content Themes'),
+    ],
+    /** Badge status di kepala kartu. */
+    statuses: [L('Lengkap', 'Complete'), L('Belum Lengkap', 'Incomplete'), L('Belum Diisi', 'Not Filled')],
+    /** Tombol aksi di kaki kartu. */
+    actions: [L('Edit'), L('Tambah', 'Add')],
+    /** Kartu kosong yang teksnya ada di Figma. */
+    emptyVisual: { title: L('Belum ada visual identity', 'No Visual Identity Yet'), body: L('Tambahkan logo, warna, dan font brand-mu.', 'Add your brand logo, colors, and fonts.') },
+    emptyGuardrails: { title: L('Belum Ada Guardrails', 'No Guardrails Yet'), body: L('Tentukan aturan wajib serta hal yang boleh dan perlu dihindari.', 'Set the required rules plus what to do and what to avoid.') },
+  },
+
+  /** State gagal memuat (Figma: Brand Hub / Brand Profile, varian error=true). */
+  errorState: {
+    title: L('Gagal Memuat Brand Hub', 'Failed to Load Brand Hub', 'Failed to load Brand Hub'),
+    body: L('Periksa koneksimu dan coba lagi.', 'Check your connection and try again.'),
+    retry: L('Coba Lagi', 'Try Again', 'Retry'),
+  },
+
+  /** Form Brand Profile. Annotation Figma: Nama, Industri, Deskripsi wajib (Deskripsi min 20). Tagline opsional. */
+  profile: {
+    name: L('Nama Perusahaan / Bisnis', 'Company / Business Name'),
+    industry: L('Industri', 'Industry'),
+    tagline: L('Tagline'),
+    optional: L('(opsional)', '(optional)'),
+    description: L('Deskripsi', 'Description'),
+    descriptionHint: L('Minimal 20 karakter.', 'At least 20 characters.', 'Minimum 20 characters.'),
+    descriptionMax: 200,
+    /** Tinggi textarea Deskripsi (px). */
+    descriptionHeight: 128,
+    cancel: L('Batal', 'Cancel'),
+    save: L('Simpan', 'Save'),
+    savedToast: L('Brand Profile berhasil disimpan', 'Brand Profile saved successfully', 'Brand Profile saved'),
+  },
+
+  /** Dialog "Buang Perubahan?" saat pindah tab / klik breadcrumb dengan perubahan belum disimpan. */
+  discardDialog: {
+    title: L('Buang Perubahan?', 'Discard Changes?'),
+    body: L('belum disimpan', 'have not been saved'),
+    note: L('Tindakan ini tidak dapat dibatalkan.', 'This action cannot be undone.'),
+    cancel: L('Batal', 'Cancel'),
+    confirm: L('Buang Perubahan', 'Discard Changes'),
+  },
+
+  /** Visual Identity: Logo, Warna, Tipografi. */
+  visual: {
+    logo: { title: L('Logo'), body: L('Logo utama yang dipakai AI di konten brand-mu.', 'The main logo AI uses in your brand content.') },
+    colorsSection: {
+      title: L('Warna', 'Colors'),
+      /** Annotation Figma: semua warna opsional, maksimal 5. */
+      body: L('Tambahkan hingga 5 warna.', 'Add up to 5 colors.'),
+      max: 5,
+      add: L('Tambah Warna', 'Add Color'),
+      /** Peran mengikuti urutan kartu: pertama Primary, kedua Secondary, sisanya Neutral. */
+      roles: ['Primary', 'Secondary', 'Neutral', 'Neutral', 'Neutral'],
+      invalidHex: L('Kode hex tidak valid', 'Invalid hex code'),
+    },
+    typography: {
+      title: L('Tipografi', 'Typography'),
+      body: L('Font untuk judul dan teks isi di konten brand-mu.', 'Fonts for headlines and body text in your brand content.'),
+      headline: L('Headline'),
+      bodyFont: L('Body'),
+    },
+  },
+
+  /** Customer Persona. */
+  persona: {
+    title: L('Customer Persona'),
+    body: L('Gambaran target customer, dipakai sebagai referensi konten.', 'A picture of your target customer, used as a content reference.'),
+    add: L('Tambah Persona', 'Add Persona'),
+    /** Brand tanpa website: hanya jalur manual. */
+    manual: L('Isi Manual', 'Fill Manually'),
+    fields: [L('Profil Customer', 'Customer Profile'), L('Masalah / Kebutuhan Utama', 'Main Problem / Need'), L('Budget / Daya Beli', 'Budget / Purchasing Power'), L('Lokasi', 'Location'), L('Pertimbangan Membeli', 'Buying Considerations', 'Purchase Considerations')],
+  },
+
+  /** Guardrails (Figma: Do dan Don't). */
+  guardrails: {
+    title: L('Guardrails'),
+    body: L('Arahan yang diikuti AI setiap kali membuat konten untuk brand-mu.', 'Guidelines AI follows every time it creates content for your brand.'),
+    edit: L('Edit'),
+    do: L('Do'),
+    dont: L("Don't", "Don't", 'Don’t'),
+    savedToast: L('Guardrails berhasil disimpan', 'Guardrails saved successfully'),
+  },
+
+  /** Content Themes. */
+  themes: {
+    title: L('Content Themes'),
+    body: L('Topik rutin yang dibahas brand-mu, dipakai AI sebagai arah konten.', 'Recurring topics your brand covers, used by AI as content direction.'),
+    add: L('Tambah Tema', 'Add Theme'),
+  },
+
+  /** Teks staging untuk bagian yang belum dikerjakan (bukan dari Figma). */
+  notReady: /being prepared|sedang disiapkan|available soon/i,
+
   /** Dialog "Edit Persona" (Customer Persona). */
   personaDialog: {
-    titleAdd: L('Tambah Persona', 'Add Persona', 'Fill Manually', 'Isi Manual'),
     description: L('Rapikan hasil AI supaya sesuai dengan customer brand-mu.', 'Refine the AI output'),
     required: [
       L('Nama Persona', 'Persona Name'),
@@ -113,14 +236,9 @@ export const BRAND_HUB = {
 };
 
 // =====================================================================================
-// TEMPLATE (Image Generator > tab Jelajahi / Explore)
+// TEMPLATE: kategori, langkah, dan dialog template Image Generator (dipakai lewat IMAGE_GEN di bawah)
 // =====================================================================================
 export const TEMPLATE = {
-  // Di staging tab ini bernama "Templates"; di Figma bernama "Jelajahi".
-  exploreTab: L('Jelajahi', 'Templates', 'Explore'),
-  historyTab: L('Riwayat', 'History'),
-  /** Filter kategori (chip). "Semua" selalu pertama. */
-  allChip: L('Semua', 'All'),
   categories: [
     L('Poster Promosi', 'Promo Poster'),
     L('Feed Instagram', 'Instagram Feed'),
@@ -131,7 +249,6 @@ export const TEMPLATE = {
   /** Kategori khusus video: TIDAK tampil di Image Generator. */
   videoOnlyCategory: L('Video Promosi', 'Promo Video'),
   useButton: L('Gunakan Template', 'Use Template'),
-  useShort: L('Gunakan', 'Use'),
   /** Langkah di detail template (urutan sesuai Figma). */
   steps: [
     L('Gunakan template', 'Use the template'),
@@ -145,6 +262,72 @@ export const TEMPLATE = {
     clearOption: L('Ganti dan hapus instruksi', 'Replace and clear instructions'),
     cancel: L('Batal', 'Cancel'),
     confirm: L('Ganti Template', 'Replace Template'),
+  },
+};
+
+// =====================================================================================
+// IMAGE GENERATOR (Figma "[CA-OPT-DM] Image Generator", file Ip8jC77aoZAfOdrZ8e2dMt, dibaca 2026-11-18)
+// Halaman Template, Use template, Generate image. Dipakai tests/ui-checking/image-generator.spec.ts (IGCK-xx).
+// =====================================================================================
+export const IMAGE_GEN = {
+  /** Tab: Template (ikon layout-alt-01) dan Riwayat (ikon clock-rewind). Versi lama Figma: "Jelajahi". */
+  tabs: [L('Template', 'Templates', 'Jelajahi'), L('Riwayat', 'History')],
+  /** Breadcrumb "Image Generator / Template". */
+  breadcrumb: L('Image Generator', 'Image Generator', 'AI Gambar'),
+  /** Lebar kolom konten (tab, chip, grid) di desktop 1440. */
+  contentWidth: 1112,
+  colors: { tabActive: 'rgb(83, 88, 98)', tabInactive: 'rgb(113, 118, 128)', tabActiveBg: 'rgb(250, 250, 250)' },
+  size: { tab: 36, tabFont: 14, tabWeight: 600, chip: 36, chipFont: 14, gridGap: 8 },
+  /** Chip kategori: "Semua" aktif pertama, lalu kategori Figma (sama dengan TEMPLATE.categories). */
+  allChip: L('Semua', 'All'),
+  categories: TEMPLATE.categories,
+  useOnCard: L('Gunakan', 'Use'),
+  loadMore: L('Muat lebih banyak', 'Load more'),
+
+  /** Kotak prompt melayang di bawah (Figma: 640px, radius 16). */
+  prompt: {
+    width: 640,
+    uploadSize: 72,
+    uploadLabel: L('Gambar', 'Image'),
+    placeholder: L('Deskripsikan gambar yang ingin dibuat, atau upload referensi', 'Describe the image you want to create, or upload a reference'),
+    placeholderFont: 16,
+    brandHub: L('Brand Hub'),
+    /** Tombol Generate berlabel biaya token, mis. "1 / Gambar". Nonaktif saat prompt kosong. */
+    generate: /^\s*\d+\s*\/\s*(Gambar|Image)\s*$/i,
+    /** Toolbar desktop/tablet: Model, Rasio, Resolusi, Kualitas, Jumlah. Mobile: Model + ikon pengaturan. */
+    toolbar: { ratio: L('1:1'), resolution: L('1K'), quality: L('Sedang', 'Medium'), count: L('1') },
+    /** Tidak ada di Figma (staging menambahkan baris ini). */
+    extraAdvanced: L('Pengaturan lanjutan', 'Advanced settings'),
+  },
+
+  /** Tab Riwayat. */
+  history: {
+    search: L('Cari hasil generate...', 'Search generated results...', 'Search results...'),
+    status: L('Status'),
+    date: L('Tanggal', 'Date'),
+    empty: L('Belum ada hasil generate', 'No generated results yet', 'Your generated images will appear here'),
+  },
+
+  /** Modal detail template (Figma: desktop 1024x600, tablet 680x660, mobile 343 bertumpuk). */
+  detail: {
+    desktop: { width: 1024, height: 600 },
+    howTo: L('Cara pakai', 'How to use', 'Cara menggunakan'),
+    steps: TEMPLATE.steps,
+    use: TEMPLATE.useButton,
+    close: L('Tutup', 'Close'),
+  },
+
+  /** Template terpasang di kotak prompt (Use template). */
+  use: {
+    remove: L('Hapus template', 'Remove template'),
+    product: L('Upload foto produk', 'Upload product photo'),
+    required: L('Wajib', 'Required'),
+    changes: L('Deskripsikan perubahan (opsional)', 'Describe the changes (optional)'),
+    /** Menu upload foto produk: 2 item. */
+    menu: [L('Upload dari perangkat', 'Upload from device'), L('Pilih dari Media Library', 'Choose from Media Library')],
+    /** Picker Media Library (Figma: dialog 720px, folder + grid 4 kolom, footer jumlah terpilih + Pilih). */
+    picker: { title: L('Media Library'), width: 720, count: L('Dipilih', 'Selected'), select: L('Pilih', 'Select') },
+    swap: TEMPLATE.swapDialog,
   },
 };
 
@@ -227,10 +410,20 @@ export const MEDIA = {
   folderNameInvalid: L('Nama folder hanya boleh berisi huruf, angka, dan spasi.', 'Folder name must contain only letters, numbers, and spaces.'),
   /** Tombol kembali satu level saat di dalam folder. */
   folderBack: L('Media Library'),
-  /** Label lain. */
-  loadMore: L('Memuat lebih banyak…', 'Loading more…'),
   /** Format badge durasi video: dua digit menit (00:30). */
   durationBadge: /^\d{2}:\d{2}$/,
+
+  // ---- nilai dari Figma "[CA-OPT-DM] Media Library" (file XVZMh3Z6BySuZINeDWL0Mo, dibaca 2026-11-18) ----
+  figma: {
+    /** Lebar kolom konten (judul sampai tombol Upload, tab + filter, daftar folder). */
+    contentWidth: 800,
+    /** Kartu folder di Grid view. */
+    folderCard: { width: 191, height: 98, radius: 16 },
+    /** Modal detail aset (desktop); tablet 680px, mobile 343px bertumpuk. */
+    detailModal: { width: 1024, height: 600 },
+    /** Dialog "Pindahkan ke folder" (desktop/tablet); mobile 343px. */
+    moveDialogWidth: 640,
+  },
 };
 
 // =====================================================================================
@@ -311,10 +504,5 @@ export const AUTH = {
     heading: L('Verifikasi Email', 'Verify Email'),
     subtitle: L('Masukkan kata sandi Anda untuk menyelesaikan verifikasi', 'Enter your password to complete verification'),
     submit: L('Verifikasi Email', 'Verify Email'),
-  },
-  reset: {
-    newPassword: L('Buat kata sandi baru', 'Create a new password'),
-    confirm: L('Masukkan kembali password Anda', 'Re-enter your password'),
-    save: L('Simpan', 'Save'),
   },
 };
