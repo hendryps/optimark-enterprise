@@ -158,18 +158,28 @@ export async function expectWithinScreen(page: Page, target: Locator, name: stri
 }
 
 /**
- * Dialog di layar kecil: lebarnya muat; kalau lebih tinggi dari layar harus bisa di-scroll di dalamnya;
+ * Dialog di layar kecil: lebarnya muat; kalau lebih tinggi dari layar harus bisa di-scroll;
  * tombol aksinya bisa dijangkau (setelah scroll) di dalam layar.
+ *
+ * "Bisa di-scroll" dicek di dialog itu sendiri, isinya, DAN pembungkus di atasnya (overlay/wrapper).
+ * Banyak library modal (mis. Radix) memasang scroll di pembungkus luar dialog, bukan di dalamnya;
+ * kalau hanya isi dialog yang dicek, dialog yang sebenarnya bisa di-scroll salah dilaporkan sebagai bug
+ * (pernah terjadi: UAT-171, dialog Persona Brand Hub).
  */
 export async function expectDialogFits(page: Page, dialog: Locator, actions: Locator[]): Promise<void> {
   await expectWithinScreen(page, dialog, 'Dialog');
   const vh = page.viewportSize()!.height;
   const box = await dialog.boundingBox();
   if (box && box.height > vh + 1) {
-    const scrollable = await dialog.evaluate((el) => [el, ...Array.from(el.querySelectorAll('*'))].some((n) => {
-      const o = getComputedStyle(n).overflowY;
-      return (o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight;
-    }));
+    const scrollable = await dialog.evaluate((el) => {
+      const canScroll = (n: Element) => {
+        const o = getComputedStyle(n).overflowY;
+        return (o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight;
+      };
+      const ancestors: Element[] = [];
+      for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) ancestors.push(p);
+      return [el, ...Array.from(el.querySelectorAll('*')), ...ancestors].some(canScroll);
+    });
     expect.soft(scrollable, `Dialog setinggi ${Math.round(box.height)}px melebihi layar ${vh}px dan tidak bisa di-scroll`).toBe(true);
   }
   for (const action of actions) {

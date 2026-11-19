@@ -11,7 +11,7 @@ Pengecekan tampilan **Media Library**, **Brand Hub**, **Image Generator**, dan *
 |---|---|---|
 | `auth.spec.ts` | Login, Register, Forgot Password, Verify Email, ganti bahasa, alur email (Mailsac), tablet/HP. Lihat bagian **Auth** di bawah | AUCK-01 .. AUCK-45 |
 | `media-library.spec.ts` | Cek UI desktop, alur data, dan tablet/handphone (MLCK-69..82 dijalankan di 4 ukuran layar) | MLCK-01 .. MLCK-87 |
-| `brand-hub.spec.ts` | Brand Hub vs Figma: header, tab, Overview, state error, Brand Profile, Visual Identity, Customer Persona, Guardrails, Content Themes, tablet/handphone (BHCK-60..71 di 4 ukuran layar). Lihat bagian **Brand Hub** di bawah | BHCK-01 .. BHCK-71 |
+| `brand-hub.spec.ts` | Brand Hub vs artifact + Figma: header, tab, Overview, state error, Brand Profile, Visual Identity, Customer Persona, Guardrails, Content Themes, tablet/handphone (BHCK-60..71, 74 di 4 ukuran layar). Lihat bagian **Brand Hub** di bawah | BHCK-01 .. BHCK-74 |
 | `image-generator.spec.ts` | Image Generator vs Figma: tab, chip kategori, grid template, detail template, kotak prompt, Use template, Riwayat, tablet/handphone (IGCK-50..58 di 4 ukuran layar). Lihat bagian **Image Generator** di bawah | IGCK-01 .. IGCK-58 |
 
 Nilai desain (teks, ukuran, urutan) ada di `../ui-compare/design-spec.ts` (objek `MEDIA`, `BRAND_HUB`, `IMAGE_GEN`, `AUTH`),
@@ -120,29 +120,37 @@ Hanya grup L (`npm run test:ui:destructive`) yang mengubah data, dan selalu dibe
 
 # Brand Hub (`brand-hub.spec.ts`)
 
-Desain acuan: Figma **[CA-OPT-DM] Brand Hub** (https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL), halaman
-Overview, Brand profile, Visual identity, Customer persona, Guardrails, Content themes (frame desktop 1440,
-tablet 768, mobile 375 + Empty/Error state + catatan perilaku). Nilai desain ada di `../ui-compare/design-spec.ts`
-(objek `BRAND_HUB`). Menggantikan cek Brand Hub lama BHUI/BHRS (file lamanya sudah dihapus).
+Desain acuan (urutan prioritas, keputusan QA 2026-11-19):
+1. **Artifact** (prototype HTML Brand Hub): https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG. Mengikuti tiket
+   AC-01..AC-04. Kalau berbeda dengan Figma, **artifact yang dipakai** (mis. teks kosong Guardrails, pesan hex,
+   judul disembunyikan di HP).
+2. Figma **[CA-OPT-DM] Brand Hub** (https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL) untuk hal yang tidak ada di artifact.
+
+Staging dikatakan **lolos** kalau sesuai artifact (dan Figma untuk hal di luar artifact); selain itu **bug**.
+Nilai desain ada di `../ui-compare/design-spec.ts` (objek `BRAND_HUB`; nilai dari artifact diberi komentar `ARTIFACT`).
+
+Bahasa: test membuka staging dalam **Bahasa Indonesia** (cookie `locale=id`, sama seperti artifact). Teks Inggris
+tetap diterima. Ganti dengan `APP_LOCALE=en`. Perbedaan huruf besar/kecil tidak dihitung bug.
 
 ```bash
 npm run test:ui -- brand-hub.spec.ts               # semua
 npm run test:ui -- --grep "BHCK-3[0-1]"            # dialog Buang Perubahan
 npm run test:ui -- --grep "Tablet & Handphone"     # grup J saja
+APP_LOCALE=en npm run test:ui -- brand-hub.spec.ts # staging berbahasa Inggris
 ```
 
 | Grup | ID | Yang dicek |
 |---|---|---|
-| A. Header & navigasi | 01-05 | judul 24px/500 #535862, breadcrumb "Brand Hub / tab", menu titik-tiga + Reset (batal), URL per tab + buka langsung |
+| A. Header & navigasi | 01-05 | judul 24px/500 #535862, breadcrumb "Brand Hub / tab" (termasuk "Brand Hub / Overview"), menu titik-tiga + dialog "Reset Brand Kit?" (batal), URL per tab + buka langsung |
 | B. Tab | 06-12 | 6 tab + urutan, Social Links dihapus, Overview aktif default, tinggi 36 / 14px/600 / warna aktif-tidak aktif, ikon 20px, kolom 768px, tab menempel saat scroll |
-| C. Overview | 13-19 | kartu per bagian, grid 2 kolom, judul 16px/600, badge status, teks kartu kosong, tombol Edit/Tambah, aksi kartu membuka tab |
-| D. State error | 20-21 | API `/api/brand-hub` gagal -> "Gagal Memuat Brand Hub" + Coba Lagi, Coba Lagi memuat ulang |
-| E. Brand Profile | 22-32 | label + tanda wajib/opsional, tata letak, hint + penghitung n/200, maks 200, Batal/Simpan nonaktif, Batal mengembalikan data, Nama kosong & Deskripsi < 20 ditolak, dialog "Buang Perubahan?" (isi, Buang, Batal/Esc), daftar industri |
-| F. Visual Identity | 33-44 | 3 bagian + deskripsi, aturan logo, logo format salah / > 2 MB ditolak, maks 5 warna, peran Primary/Secondary/Neutral, hex otomatis "#", hex tidak valid, tombol hapus per kartu, pemilih font, Batal/Simpan nonaktif |
-| G. Customer Persona | 45-49 | judul + deskripsi, Tambah Persona / Isi Manual, dialog Persona (kolom + maks 60), validasi, kartu persona (`@perlu-data-uji`) |
-| H. Guardrails | 50-51 | judul/deskripsi/Edit, daftar Do dan Don't |
-| I. Content Themes | 52-54 | judul/deskripsi/Tambah Tema, dialog Tambah Tema, validasinya |
-| J. Tablet & Handphone | 60-71 | per ukuran layar: Overview rapi, judul + menu, tab satu baris bisa digeser, tiap tab rapi, kartu 1 kolom (HP) / 2 kolom (tablet), menu Reset, form Brand Profile (HP bertumpuk), Batal/Simpan terjangkau, dialog Buang Perubahan, Visual Identity 5 warna, dialog Persona, area sentuh |
+| C. Overview | 13-19, 55 | kartu per bagian, grid 2 kolom, judul 16px/600, badge status, teks kosong 5 kartu (artifact), tombol Edit/Tambah, aksi kartu membuka tab, tombol kartu 32px + jarak 20px + tinggi kartu sama |
+| D. State error | 20-21 | API `/api/brand-hub` gagal -> "Gagal memuat Brand Hub" + Coba Lagi, Coba Lagi memuat ulang |
+| E. Brand Profile | 22-32, 56-57 | label + tanda wajib/opsional, tata letak, hint + penghitung n/200, maks 200, Batal/Simpan nonaktif, Batal mengembalikan data + toast "Perubahan dibatalkan", pesan error persis (Nama kosong, Deskripsi < 20), dialog "Buang Perubahan?", daftar industri, placeholder + maks 80 Nama/Tagline, tinggi kolom 36px |
+| F. Visual Identity | 33-44, 58-59 | 3 bagian + deskripsi, teks area unggah, logo format salah / > 2 MB ditolak (pesan persis), maks 5 warna, peran Primary/Secondary/Neutral, hex otomatis "#", pesan hex "Format kode hex belum valid. Contoh: #F3BD2B.", tombol hapus per kartu, pemilih font, Batal/Simpan nonaktif, hex maks 7 + placeholder + kotak warna 40px, placeholder "Pilih font" + "Font tidak ditemukan" |
+| G. Customer Persona | 45-49, 72-73 | judul + deskripsi, Tambah Persona / Isi Manual, dialog Persona (kolom + maks 60), pesan error 3 kolom wajib, kartu persona (`@perlu-data-uji`), dialog Tambah Persona (judul/deskripsi/placeholder/batas 60-240-120/tombol Tutup/Simpan nonaktif), empty state tab |
+| H. Guardrails | 50-51 | judul/deskripsi, Edit (ada isi) atau "Belum ada guardrails" + Tambah (kosong), daftar Do dan Don't |
+| I. Content Themes | 52-54 | judul/deskripsi/Tambah Tema + empty state, dialog Tambah Tema, validasinya |
+| J. Tablet & Handphone | 60-71, 74 | per ukuran layar: Overview rapi, judul + menu (HP <= 640px: judul disembunyikan, sesuai artifact), tab satu baris bisa digeser, tiap tab rapi, kartu 1 kolom (HP) / 2 kolom (tablet), menu Reset, form Brand Profile (HP bertumpuk), Batal/Simpan terjangkau, dialog Buang Perubahan, Visual Identity 5 warna, dialog Persona, area sentuh, Tipografi 1 kolom + Tambah Warna di bawah judul (HP) / 2 kolom (tablet) |
 
 Semua aman: perubahan form selalu dibatalkan (Batal), dialog ditutup, Reset/Hapus tidak pernah dikonfirmasi.
 BHCK-36/37 hanya memilih file logo yang memang ditolak dan tidak pernah menekan Simpan.
@@ -150,7 +158,18 @@ BHCK-36/37 hanya memilih file logo yang memang ditolak dan tidak pernah menekan 
 Bug terkonfirmasi (2026-11-18) ditulis di objek `BUG` / `NOT_READY_*` dan `KNOWN_BUGS_MOBILE` di atas file:
 tombol titik-tiga tanpa nama aksesibel + teks "Reset Brand Hub", tab Social Links masih ada, tab tidak menempel saat scroll,
 daftar industri, deskripsi Warna (Primary wajib), Primary/Secondary tanpa tombol hapus, maks Nama Persona 80,
-Guardrails dan Content Themes masih "being prepared", area sentuh < 32px, dialog Persona terlalu tinggi di HP.
+Guardrails dan Content Themes masih "being prepared", area sentuh < 32px.
+
+Temuan vs **artifact** (2026-11-19): breadcrumb Overview "Dashboard / Brand Hub" (BHCK-75), dialog reset memakai
+"Brand Hub" bukan "Brand Kit" (BHCK-04), teks kartu kosong Customer Persona / Guardrails / Content Themes (BHCK-17),
+tombol kartu 36px bukan 32px (BHCK-55), dropdown Industri 40px bukan 36px (BHCK-57), placeholder font
+"Cari font, contoh: Inter" bukan "Pilih font" (BHCK-59), dialog Tambah Persona tanpa tombol X + batas karakter
+80/500/150 bukan 60/240/120 (BHCK-72), di HP judul h1 masih tampil (BHCK-61) dan tombol Tambah Warna tidak turun ke
+bawah judul (BHCK-74).
+(Dialog Persona di HP dulu tercatat "tidak bisa di-scroll" (UAT-171), ternyata salah deteksi helper `expectDialogFits`; sudah diperbaiki.)
+
+Klik pertama pemilih font Headline kadang tidak membuka daftar (UAT-169, hanya di mode headed, tidak selalu terjadi).
+Karena tidak menentu, BHCK-43 tidak memakai `test.fail()`: test mengklik sekali lagi dan mencatat anotasi `known-bug` di laporan.
 
 ---
 

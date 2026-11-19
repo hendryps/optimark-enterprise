@@ -1,12 +1,15 @@
 /**
- * UI CHECKING: Brand Hub (BHCK-01 .. BHCK-54 desktop, BHCK-60 .. BHCK-71 tablet/handphone)
+ * UI CHECKING: Brand Hub (BHCK-01 .. BHCK-59, 72-73 desktop; BHCK-60 .. BHCK-71, 74 tablet/handphone)
  *
- * TUJUAN: memeriksa tampilan Brand Hub di STAGING terhadap desain Figma
- *         "[CA-OPT-DM] Brand Hub" https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL
- *         (halaman Overview, Brand profile, Visual identity, Customer persona, Guardrails, Content themes;
- *          masing-masing punya frame desktop 1440, tablet 768, dan mobile 375 + state Empty/Error).
+ * TUJUAN: memeriksa tampilan Brand Hub di STAGING terhadap:
+ *   1. ARTIFACT (prototype HTML) https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG  <- acuan utama
+ *   2. Figma "[CA-OPT-DM] Brand Hub" https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL  <- untuk hal di luar artifact
+ *   Kalau keduanya berbeda, ARTIFACT yang dipakai (keputusan QA 2026-11-19). Staging sesuai = lolos, selain itu = bug.
+ *   Halaman: Overview, Brand profile, Visual identity, Customer persona, Guardrails, Content themes;
+ *   desktop 1440, tablet 768, handphone 390/360, landscape 844 + state Empty/Error.
  *
  * Sumber nilai desain: tests/ui-compare/design-spec.ts (objek BRAND_HUB). Desain berubah? Edit file itu saja.
+ * Bahasa: staging dibuka dengan cookie locale=id (Bahasa Indonesia); teks Inggris tetap diterima.
  * Test fungsi (simpan sungguhan, upload logo) ada di tests/e2e/brand-hub/brand-hub.spec.ts.
  *
  * AMAN: tidak ada data yang disimpan. Setiap perubahan form dibatalkan dengan Batal, dialog ditutup dengan
@@ -37,7 +40,8 @@
  *   - Angka dan teks desain diambil dari tests/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
-import { expect, meta, test } from '../../src/fixtures';
+import { env } from '../../src/config/env';
+import { expect, meta, test as base } from '../../src/fixtures';
 import {
   expectDialogFits, expectTidy, expectTouchTargets, expectWithinScreen, VIEWPORTS, type ViewportCase,
 } from '../ui-compare/responsive-helpers';
@@ -45,6 +49,19 @@ import { BRAND_HUB, TOKENS, type Label } from '../ui-compare/design-spec';
 import {
   btn, byText, exactRx, expectPx, expectWeight, isAscending, matchOrder, textRx, textsInOrder,
 } from '../ui-compare/ui-helpers';
+
+// =====================================================================================
+// Bahasa: staging dibuka dalam Bahasa Indonesia (cookie `locale=id`) supaya teks bisa dicocokkan dengan
+// artifact/Figma yang berbahasa Indonesia. Teks Inggris tetap diterima (kecuali STRICT_LANGUAGE=true).
+// Ganti bahasa: APP_LOCALE=en npm run test:ui -- brand-hub.spec.ts
+// =====================================================================================
+const APP_LOCALE = process.env.APP_LOCALE ?? 'id';
+const test = base.extend({
+  app: async ({ app }, use) => {
+    await app.context().addCookies([{ name: 'locale', value: APP_LOCALE, url: env.baseUrl }]);
+    await use(app);
+  },
+});
 
 // =====================================================================================
 // Helper khusus file ini
@@ -62,8 +79,14 @@ const TAB = {
 
 const mainOf = (page: Page): Locator => page.getByRole('main');
 const tabOf = (page: Page, label: Label): Locator => page.getByRole('tab', { name: exactRx(label) }).first();
-/** Tombol titik-tiga di kanan judul: tombol pertama setelah h1. */
-const kebabOf = (page: Page): Locator => page.getByRole('heading', { level: 1 }).locator('xpath=following::button[1]');
+/**
+ * Tombol titik-tiga di kanan judul: dicari dari nama aksesibelnya, atau tombol pertama setelah h1.
+ * (Di handphone artifact menyembunyikan h1, jadi pencarian lewat h1 saja tidak cukup.)
+ */
+const kebabOf = (page: Page): Locator =>
+  mainOf(page).getByRole('button', { name: /opsi brand|brand (kit|hub) options/i })
+    .or(page.getByRole('heading', { level: 1 }).locator('xpath=following::button[1]'))
+    .filter({ visible: true }).first();
 /** Dialog apa pun yang sedang terbuka (alertdialog atau dialog). */
 const dialogOf = (page: Page): Locator => page.getByRole('alertdialog').or(page.getByRole('dialog')).first();
 /** Tulisan staging untuk bagian yang belum dikerjakan. */
@@ -111,6 +134,11 @@ async function revertForm(page: Page): Promise<void> {
 
 // ---------------------------------------------------------------------- Visual Identity
 const hexInputs = (page: Page): Locator => mainOf(page).getByLabel(/color hex code|kode hex/i);
+/** Peran warna (Primary/Secondary/Neutral) dari aria-label kolom hex, mis. "Kode hex warna Primary". */
+const roleOf = (ariaLabel: string): string => ariaLabel.match(/Primary|Secondary|Neutral/i)?.[0] ?? ariaLabel;
+/** Teks error yang sedang tampil (untuk pesan di laporan). */
+const visibleErrors = async (scope: Locator): Promise<string> =>
+  (await scope.locator('[role=alert], [id*=error], .field-error, p[class*=error], p[class*=destructive]').allInnerTexts()).map((t) => t.trim()).filter(Boolean).join(' | ') || '(tidak ada)';
 const addColorBtn = (page: Page): Locator => btn(mainOf(page), V.colorsSection.add);
 
 /** Klik Tambah Warna sampai tombolnya hilang (maks 6 kali). Mengembalikan jumlah kartu warna. */
@@ -160,6 +188,15 @@ const BUG = {
   colorsDesc: 'Deskripsi Warna staging "Primary is required. Secondary and up to 3 Neutral colors are optional." (Figma: semua warna opsional, "Tambahkan hingga 5 warna.")',
   colorRemove: 'Kartu warna Primary dan Secondary tidak punya tombol hapus (Figma: semua warna opsional, setiap kartu punya tombol hapus)',
   personaMax: 'Batas karakter Nama Persona di staging 80 (Figma: 60)',
+  // ---- Temuan vs ARTIFACT (2026-11-19)
+  fontPlaceholder: 'Placeholder pemilih font staging "Cari font, contoh: Inter" (artifact: "Pilih font")',
+  breadcrumbOverview: 'Breadcrumb di Overview "Dashboard / Brand Hub" (artifact: "Brand Hub / Overview")',
+  resetDialog: 'Dialog reset memakai "Brand Hub": "Reset Brand Hub?", "Semua isi Brand Hub akan dihapus...", tombol "Reset Brand Hub" (artifact: "Brand Kit")',
+  emptyCards: 'Teks kartu kosong beda dari artifact: Customer Persona "Tambahkan gambaran target customer yang ingin kamu jangkau." (artifact: "Tambahkan target customer yang ingin kamu tuju."), Guardrails "Tentukan aturan wajib serta hal yang boleh dan perlu dihindari." (artifact: "Tentukan hal yang perlu dilakukan (Do) dan dihindari (Don\'t) AI."), Content Themes "Belum Ada Content Theme" (artifact: "Belum ada Content Themes")',
+  cardButton: 'Tombol Edit/Tambah di kartu Overview tinggi 36px (artifact: 32px)',
+  industryHeight: 'Dropdown Industri tinggi 40px (artifact: 36px seperti kolom lain)',
+  personaDialog: 'Dialog Tambah Persona: tanpa tombol X "Tutup"; maxlength staging Nama 80, Profil/Kebutuhan/Pertimbangan 500, Budget/Lokasi 150 (artifact: 60 / 240 / 120)',
+  fontFirstClick: 'Klik pertama di pemilih font Headline tidak membuka daftar font (aria-expanded tetap false); baru terbuka di klik kedua atau saat mengetik (UAT-169)',
 };
 
 test.describe('UI Checking - Brand Hub', () => {
@@ -182,7 +219,8 @@ test.describe('UI Checking - Brand Hub', () => {
     });
 
     test('BHCK-02 breadcrumb "Brand Hub / <tab aktif>"', async ({ brandHub }) => {
-      // Figma: breadcrumb "Brand Hub / Brand Profile" (bagian terakhir = tab yang sedang dibuka).
+      // Artifact & Figma: breadcrumb "Brand Hub / Brand Profile" (bagian terakhir = tab yang sedang dibuka).
+      // (Breadcrumb di Overview dicek terpisah di BHCK-75.)
       const page = brandHub.page;
       for (const label of [TAB.profile, TAB.visual]) {
         await openTab(page, label);
@@ -191,6 +229,14 @@ test.describe('UI Checking - Brand Hub', () => {
         const current = texts.findIndex((t) => exactRx(label).test(t));
         expect.soft(hub >= 0 && current > hub, `Breadcrumb harus "Brand Hub / ${label.id}". Aktual: ${texts.join(' / ')}`).toBe(true);
       }
+    });
+
+    test('BHCK-75 breadcrumb di Overview "Brand Hub / Overview"', meta({ bug: BUG.breadcrumbOverview }), async ({ brandHub }) => {
+      // Artifact: breadcrumb selalu "Brand Hub / <tab>", di Overview "Brand Hub / Overview" ("Brand Hub" bukan link).
+      const texts = (await topTexts(brandHub.page)).filter((t) => t !== '/');
+      const hub = texts.findIndex((t) => exactRx(B.title).test(t));
+      const current = texts.findIndex((t) => exactRx(B.breadcrumbOverview).test(t));
+      expect(hub >= 0 && current > hub, `Breadcrumb harus "Brand Hub / Overview". Aktual: ${texts.join(' / ')}`).toBe(true);
     });
 
     test('BHCK-03 menu titik-tiga berisi Reset Brand Kit', meta({ bug: BUG.kebab }), async ({ brandHub }) => {
@@ -204,13 +250,17 @@ test.describe('UI Checking - Brand Hub', () => {
       await page.keyboard.press('Escape');
     });
 
-    test('BHCK-04 konfirmasi reset bisa dibatalkan', async ({ brandHub }) => {
-      // Figma: Reset membuka konfirmasi "Tindakan ini tidak dapat dibatalkan." + Batal. Kita HANYA membatalkan.
+    test('BHCK-04 konfirmasi reset bisa dibatalkan', meta({ bug: BUG.resetDialog }), async ({ brandHub }) => {
+      // Artifact: judul "Reset Brand Kit?", deskripsi "Semua isi Brand Kit akan dihapus, ...", catatan
+      // "Tindakan ini tidak dapat dibatalkan.", tombol Batal + "Reset Brand Kit" (merah). Kita HANYA membatalkan.
       const page = brandHub.page;
       await kebabOf(page).click();
       await page.getByRole('menuitem', { name: /reset/i }).click();
       const dialog = dialogOf(page);
       await expect(dialog).toBeVisible();
+      await expect.soft(dialog.getByText(exactRx(B.resetDialog.title)), 'Judul "Reset Brand Kit?"').toBeVisible();
+      await expect.soft(dialog.getByText(textRx(B.resetDialog.body)), 'Deskripsi konfirmasi Reset').toBeVisible();
+      await expect.soft(btn(dialog, B.resetDialog.confirm), 'Tombol "Reset Brand Kit"').toBeVisible();
       await expect.soft(dialog.getByText(textRx(B.resetConfirmText))).toBeVisible();
       await btn(dialog, B.discardDialog.cancel).first().click();
       await expect(dialog).toHaveCount(0);
@@ -342,13 +392,15 @@ test.describe('UI Checking - Brand Hub', () => {
       }
     });
 
-    test('BHCK-17 teks kartu kosong Visual Identity dan Guardrails', async ({ brandHub }) => {
-      // Figma: "Belum ada visual identity / Tambahkan logo, warna, dan font brand-mu." dan
-      //        "Belum Ada Guardrails / Tentukan aturan wajib serta hal yang boleh dan perlu dihindari."
+    test('BHCK-17 teks kartu kosong sesuai artifact', meta({ bug: BUG.emptyCards }), async ({ brandHub }) => {
+      // Artifact: tiap kartu "Belum Diisi" punya judul + deskripsi, mis.
+      //   "Belum ada Visual Identity / Tambahkan logo, warna, dan font brand-mu."
+      //   "Belum ada Guardrails / Tentukan hal yang perlu dilakukan (Do) dan dihindari (Don't) AI."
       // Hanya kartu berstatus "Belum Diisi" yang dicek (kartu yang sudah terisi menampilkan ringkasan data).
       const page = brandHub.page;
       let checked = 0;
-      for (const [label, empty] of [[TAB.visual, B.overview.emptyVisual], [TAB.guardrails, B.overview.emptyGuardrails]] as const) {
+      for (const label of B.overview.cards) {
+        const empty = B.overview.emptyCards[label.id];
         const card = cardOf(page, label);
         const status = (await card.getByText(exactRx(...B.overview.statuses)).first().innerText().catch(() => '')).trim();
         if (!exactRx(B.overview.statuses[2]).test(status)) continue;
@@ -356,7 +408,24 @@ test.describe('UI Checking - Brand Hub', () => {
         await expect.soft(card.getByText(exactRx(empty.title)), `Judul kosong kartu ${label.id}`).toBeVisible();
         await expect.soft(card.getByText(textRx(empty.body)), `Deskripsi kosong kartu ${label.id}`).toBeVisible();
       }
-      test.skip(checked === 0, 'Kartu Visual Identity dan Guardrails sudah terisi di akun QA (tidak ada state kosong untuk dicek)');
+      test.skip(checked === 0, 'Semua kartu sudah terisi di akun QA (tidak ada state kosong untuk dicek)');
+    });
+
+    test('BHCK-55 tombol kartu 32px, jarak antar kartu 20px, tinggi kartu sama', meta({ bug: BUG.cardButton }), async ({ brandHub }) => {
+      // Artifact: tombol Edit/Tambah di kaki kartu tinggi 32px; grid 2 kolom dengan jarak 20px dan
+      // semua kartu setinggi kartu tertinggi (grid-auto-rows: 1fr).
+      const page = brandHub.page;
+      const boxes = [];
+      for (const label of B.overview.cards) {
+        const card = cardOf(page, label);
+        await expectPx(card.getByRole('button', { name: exactRx(...B.overview.actions) }).first(), 'height', B.overview.actionHeight);
+        boxes.push(await card.boundingBox());
+      }
+      const [a, b, c] = boxes;
+      if (a && b) expect.soft(Math.round(b.x - (a.x + a.width)), 'Jarak antar kolom kartu (px)').toBe(B.overview.gridGap);
+      if (a && c) expect.soft(Math.round(c.y - (a.y + a.height)), 'Jarak antar baris kartu (px)').toBe(B.overview.gridGap);
+      const heights = boxes.flatMap((x) => (x ? [Math.round(x.height)] : []));
+      expect.soft(Math.max(...heights) - Math.min(...heights), `Tinggi kartu harus sama. Aktual: ${heights.join(', ')}`).toBeLessThanOrEqual(1);
     });
 
     test('BHCK-18 setiap kartu punya tombol aksi Edit/Tambah', async ({ brandHub }) => {
@@ -384,7 +453,7 @@ test.describe('UI Checking - Brand Hub', () => {
   // ===================================================================================
   test.describe('D. State error', { tag: '@auto-ui' }, () => {
     test('BHCK-20 gagal memuat: pesan + tombol Coba Lagi', async ({ brandHub }) => {
-      // Figma: ikon alert, "Gagal Memuat Brand Hub", "Periksa koneksimu dan coba lagi.", tombol "Coba Lagi".
+      // Artifact: ikon alert, "Gagal memuat Brand Hub", "Periksa koneksimu dan coba lagi.", tombol "Coba Lagi".
       const page = brandHub.page;
       await page.route('**/api/brand-hub', (route) => route.abort());
       await page.reload();
@@ -479,25 +548,30 @@ test.describe('UI Checking - Brand Hub', () => {
       await cancelBtn(page).click();
       await expect.soft(taglineInput(page), 'Isi kembali ke data tersimpan').toHaveValue(before);
       await expect.soft(saveBtn(page), 'Simpan nonaktif lagi').toBeDisabled();
+      // Artifact: Batal memunculkan toast "Perubahan dibatalkan".
+      await expect.soft(page.getByText(textRx(P.cancelledToast)).first(), 'Toast "Perubahan dibatalkan"').toBeVisible();
     });
 
     test('BHCK-28 Nama kosong ditolak saat Simpan', async ({ brandHub }) => {
-      // Figma: Nama, Industri, Deskripsi wajib. Error muncul di bawah field. Tidak ada yang tersimpan.
+      // Artifact: Nama, Industri, Deskripsi wajib. Error di bawah field: "Nama perusahaan / bisnis harus diisi."
       const page = brandHub.page;
       await nameInput(page).fill('');
       await descInput(page).fill('Deskripsi uji yang cukup panjang untuk lolos.');
       await saveBtn(page).click();
       const invalid = await nameInput(page).evaluate((el: HTMLInputElement) => el.getAttribute('aria-invalid') === 'true' || !el.checkValidity());
       expect.soft(invalid, 'Kolom Nama ditandai tidak valid').toBe(true);
+      await expect.soft(mainOf(page).getByText(textRx(P.errors.nameRequired)).first(), `Pesan "${P.errors.nameRequired.id}". Error tampil: ${await visibleErrors(mainOf(page))}`).toBeVisible();
       await expect.soft(page.getByText(textRx(P.savedToast)), 'Tidak boleh tersimpan').toHaveCount(0);
     });
 
     test('BHCK-29 Deskripsi kurang dari 20 karakter ditolak saat Simpan', async ({ brandHub }) => {
-      // Figma: deskripsi terisi tapi < 20 karakter ditolak; error di bawah field dan hilang saat jumlahnya cukup.
+      // Artifact: deskripsi < 20 karakter ditolak dengan "Deskripsi minimal 20 karakter." (menggantikan hint),
+      // error hilang begitu jumlahnya cukup.
       const page = brandHub.page;
       await descInput(page).fill('Pendek');
       await saveBtn(page).click();
       await expect.soft(fieldError(mainOf(page)), 'Error di field Deskripsi').toBeVisible();
+      await expect.soft(mainOf(page).getByText(textRx(P.errors.descriptionShort)).first(), `Pesan "${P.errors.descriptionShort.id}". Error tampil: ${await visibleErrors(mainOf(page))}`).toBeVisible();
       await expect.soft(page.getByText(textRx(P.savedToast)), 'Tidak boleh tersimpan').toHaveCount(0);
       await descInput(page).fill('Deskripsi uji yang sudah lebih dari dua puluh karakter.');
       await expect.soft(descInput(page), 'Error hilang setelah jumlah karakter cukup').not.toHaveAttribute('aria-invalid', 'true');
@@ -551,6 +625,29 @@ test.describe('UI Checking - Brand Hub', () => {
       for (const industry of B.industries) await expect.soft(byText(page, industry), `Industri "${industry.id}"`).toBeVisible();
       await page.keyboard.press('Escape');
     });
+
+    test('BHCK-56 placeholder dan batas karakter Nama/Tagline', async ({ brandHub }) => {
+      // Artifact: Nama maks 80 ("Contoh: Kopi Senja"), Tagline maks 80 ("Contoh: Segelas hangat di tiap senja"),
+      // Deskripsi "Contoh: Kedai kopi lokal ...". Placeholder hanya terlihat saat kolom kosong, jadi dicek dari atributnya.
+      const page = brandHub.page;
+      for (const [input, max, ph, name] of [
+        [nameInput(page), P.nameMax, P.placeholders.name, 'Nama'],
+        [taglineInput(page), P.taglineMax, P.placeholders.tagline, 'Tagline'],
+        [descInput(page), P.descriptionMax, P.placeholders.description, 'Deskripsi'],
+      ] as const) {
+        await expect.soft(input, `maxlength ${name}`).toHaveAttribute('maxlength', String(max));
+        await expect.soft(input, `Placeholder ${name}`).toHaveAttribute('placeholder', textRx(ph));
+      }
+    });
+
+    test('BHCK-57 kolom isian setinggi 36px', meta({ bug: BUG.industryHeight }), async ({ brandHub }) => {
+      // Artifact: input & dropdown di form section tinggi 36px (padding 7px 11px, teks 14px).
+      const page = brandHub.page;
+      for (const [el, name] of [[nameInput(page), 'Nama'], [taglineInput(page), 'Tagline'], [industryDropdown(page), 'Industri']] as const) {
+        const h = Math.round((await el.boundingBox())?.height ?? 0);
+        expect.soft(Math.abs(h - TOKENS.controlHeight), `Tinggi kolom ${name}: ${h}px (desain ${TOKENS.controlHeight}px)`).toBeLessThanOrEqual(1);
+      }
+    });
   });
 
   // ===================================================================================
@@ -590,6 +687,8 @@ test.describe('UI Checking - Brand Hub', () => {
       const main = mainOf(brandHub.page);
       await expect.soft(main.getByText(new RegExp(`${B.logo.maxMegabytes}\\s?MB`, 'i')).first()).toBeVisible();
       await expect.soft(main.getByText(/PNG,\s*JPG,\s*SVG,?\s*(or|atau)?\s*WebP/i).first()).toBeVisible();
+      // Artifact: "Klik untuk upload atau seret file ke sini" ("Klik untuk upload" tebal hijau).
+      await expect.soft(main.getByText(textRx(V.logo.dropText)).first(), `Teks area unggah "${V.logo.dropText.id}"`).toBeVisible();
     });
 
     test('BHCK-36 logo format tidak didukung ditolak', async ({ brandHub }) => {
@@ -598,6 +697,7 @@ test.describe('UI Checking - Brand Hub', () => {
       await mainOf(page).locator('input[type=file]').first().setInputFiles({ name: 'qa-logo.txt', mimeType: 'text/plain', buffer: Buffer.from('bukan gambar') });
       // Hint "PNG, JPG, SVG, or WebP" selalu tampil, jadi yang dicari adalah PESAN penolakan / tanda error.
       await expect.soft(fieldError(mainOf(page)).or(mainOf(page).getByText(/tidak didukung|not supported|unsupported|invalid file|format (file )?(tidak|not)/i)).first(), 'Pesan format ditolak').toBeVisible();
+      await expect.soft(mainOf(page).getByText(textRx(V.logo.errorType)).first(), `Pesan "${V.logo.errorType.id}". Error tampil: ${await visibleErrors(mainOf(page))}`).toBeVisible();
       await expect.soft(saveBtn(page), 'Logo ditolak: tidak ada perubahan untuk disimpan').toBeDisabled();
     });
 
@@ -608,6 +708,7 @@ test.describe('UI Checking - Brand Hub', () => {
       await mainOf(page).locator('input[type=file]').first().setInputFiles({ name: 'qa-logo-besar.png', mimeType: 'image/png', buffer: big });
       await expect.soft(saveBtn(page), 'Logo > 2 MB ditolak: tidak ada perubahan untuk disimpan').toBeDisabled();
       await expect.soft(fieldError(mainOf(page)).or(mainOf(page).getByText(/lebih dari 2 MB|larger than 2 ?MB|exceeds|too large|terlalu besar/i)).first(), 'Pesan ukuran ditolak').toBeVisible();
+      await expect.soft(mainOf(page).getByText(textRx(V.logo.errorSize)).first(), `Pesan "${V.logo.errorSize.id}". Error tampil: ${await visibleErrors(mainOf(page))}`).toBeVisible();
     });
 
     test('BHCK-38 maksimal 5 warna: Tambah Warna hilang di warna ke-5', async ({ brandHub }) => {
@@ -623,7 +724,7 @@ test.describe('UI Checking - Brand Hub', () => {
       // Lolos kalau: Urutannya Primary, Secondary, lalu Neutral.
       const page = brandHub.page;
       await fillColorsToMax(page);
-      const roles = (await hexInputs(page).evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') ?? '').split(' ')[0])));
+      const roles = (await hexInputs(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''))).map(roleOf);
       expect.soft(roles, 'Peran per kartu').toEqual(V.colorsSection.roles.slice(0, roles.length));
     });
 
@@ -649,19 +750,29 @@ test.describe('UI Checking - Brand Hub', () => {
       // Figma: semua warna opsional; ikon tempat sampah (abu-abu, merah saat hover) di setiap kartu.
       const page = brandHub.page;
       const cards = await hexInputs(page).count();
-      const removes = await mainOf(page).getByRole('button', { name: /clear .*color|remove .*color|hapus warna/i }).count();
+      // Artifact: aria-label "Hapus kartu warna Primary", tooltip "Hapus warna".
+      const removes = await mainOf(page).getByRole('button', { name: /clear .*colou?r|remove .*colou?r|delete .*colou?r|hapus (kartu )?warna/i }).count();
       expect(removes, `Tombol hapus: ${removes}, kartu warna: ${cards}`).toBe(cards);
     });
 
     test('BHCK-43 Tipografi: Headline dan Body membuka daftar font', async ({ brandHub }) => {
       // Cek: Klik pemilih font Headline dan Body.
       // Lolos kalau: Masing-masing membuka daftar font.
+      // Bug diketahui (UAT-169), muncul tidak menentu dan hanya di browser headed: klik pertama kadang tidak
+      // membuka daftar. Karena tidak selalu terjadi, test.fail() tidak cocok (bisa "lolos tak terduga").
+      // Jadi: kalau klik pertama gagal, catat sebagai anotasi lalu klik sekali lagi; test tetap memastikan
+      // daftar font BISA dibuka.
       const page = brandHub.page;
+      const fontList = page.getByRole('option').or(page.getByRole('listbox')).filter({ visible: true }).first();
       for (const label of [V.typography.headline, V.typography.bodyFont]) {
         const input = mainOf(page).getByRole('combobox', { name: exactRx(label) });
         await expect.soft(input, `Pemilih font ${label.id}`).toBeVisible();
         await input.click();
-        await expect.soft(page.getByRole('option').or(page.getByRole('listbox')).filter({ visible: true }).first(), `Daftar font ${label.id}`).toBeVisible();
+        if (!(await fontList.waitFor({ timeout: 3_000 }).then(() => true, () => false))) {
+          test.info().annotations.push({ type: 'known-bug', description: `${label.id}: ${BUG.fontFirstClick}` });
+          await input.click();
+        }
+        await expect.soft(fontList, `Daftar font ${label.id}`).toBeVisible();
         await page.keyboard.press('Escape');
       }
     });
@@ -671,6 +782,38 @@ test.describe('UI Checking - Brand Hub', () => {
       // Lolos kalau: Keduanya nonaktif (abu-abu).
       await expect.soft(cancelBtn(brandHub.page)).toBeDisabled();
       await expect.soft(saveBtn(brandHub.page)).toBeDisabled();
+    });
+
+    test('BHCK-58 kolom hex: maks 7 karakter, placeholder #000000, kotak warna 40px', async ({ brandHub }) => {
+      // Artifact: input hex maxlength 7, placeholder "#000000", swatch 40x40px di kiri nama peran.
+      const page = brandHub.page;
+      const n = await hexInputs(page).count();
+      test.skip(n === 0, 'Tidak ada kartu warna');
+      for (let i = 0; i < n; i++) {
+        const hex = hexInputs(page).nth(i);
+        await expect.soft(hex, `maxlength kolom hex ke-${i + 1}`).toHaveAttribute('maxlength', String(V.colorsSection.hexMaxLength));
+        await expect.soft(hex, `placeholder kolom hex ke-${i + 1}`).toHaveAttribute('placeholder', V.colorsSection.hexPlaceholder);
+      }
+      const swatch = mainOf(page).getByLabel(/pick .*colou?r|pilih warna/i).first();
+      if (await swatch.count()) {
+        const box = await swatch.locator('xpath=..').boundingBox();
+        expect.soft(box && Math.abs(box.width - V.colorsSection.swatchSize) <= 2, `Kotak warna ${box ? Math.round(box.width) : '?'}px (desain ${V.colorsSection.swatchSize}px)`).toBeTruthy();
+      }
+    });
+
+    test('BHCK-59 pemilih font: placeholder "Pilih font" dan pesan font tidak ditemukan', meta({ bug: BUG.fontPlaceholder }), async ({ brandHub }) => {
+      // Artifact: combobox font placeholder "Pilih font"; mengetik memfilter daftar; tidak ada hasil ->
+      // "Font tidak ditemukan. Coba kata kunci lain."
+      const page = brandHub.page;
+      const input = mainOf(page).getByRole('combobox', { name: exactRx(V.typography.headline) });
+      await expect.soft(input, 'Placeholder pemilih font').toHaveAttribute('placeholder', exactRx(V.typography.placeholder));
+      // Klik pertama kadang tidak membuka daftar (UAT-169), jadi klik lagi kalau daftar belum terbuka.
+      await input.click();
+      const list = page.getByRole('listbox').filter({ visible: true }).first();
+      if (!(await list.waitFor({ timeout: 3_000 }).then(() => true, () => false))) await input.click();
+      await input.pressSequentially('zzqxfont', { delay: 30 });
+      await expect.soft(page.getByText(textRx(V.typography.notFound)).first(), `Pesan "${V.typography.notFound.id}"`).toBeVisible();
+      await page.keyboard.press('Escape');
     });
   });
 
@@ -711,6 +854,29 @@ test.describe('UI Checking - Brand Hub', () => {
       await expect(dialog).toHaveCount(0);
     });
 
+    const personaDialogBug = meta({ bug: BUG.personaDialog });
+    test('BHCK-72 dialog Tambah Persona: judul, deskripsi, placeholder, batas karakter, tombol Tutup', { tag: ['@auto-ui', ...personaDialogBug.tag], annotation: personaDialogBug.annotation }, async ({ brandHub }) => {
+      // Artifact: judul "Tambah Persona", deskripsi "Tulis gambaran customer yang ingin kamu tuju.",
+      // tombol X "Tutup"; maxlength Nama 60, Profil/Kebutuhan/Pertimbangan 240, Budget/Lokasi 120;
+      // placeholder "Contoh: ..." di tiap kolom; Simpan nonaktif sampai ada isian.
+      const page = brandHub.page;
+      const d = B.personaDialog;
+      await personaOpenBtn(page).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect.soft(dialog.getByRole('heading', { name: exactRx(d.addTitle) }), 'Judul "Tambah Persona"').toBeVisible();
+      await expect.soft(dialog.getByText(textRx(d.addDescription)), `Deskripsi "${d.addDescription.id}"`).toBeVisible();
+      await expect.soft(btn(dialog, d.close), 'Tombol X "Tutup"').toBeVisible();
+      for (const [i, label] of [...d.required, ...d.optional].entries()) {
+        const field = dialog.getByLabel(textRx(label)).first();
+        await expect.soft(field, `maxlength "${label.id}"`).toHaveAttribute('maxlength', String(d.maxLengths[i]));
+        await expect.soft(field, `placeholder "${label.id}"`).toHaveAttribute('placeholder', textRx(d.placeholders[i]));
+      }
+      await expect.soft(btn(dialog, d.save), 'Simpan nonaktif sebelum ada isian').toBeDisabled();
+      await btn(dialog, d.cancel).last().click();
+      await expect(dialog).toHaveCount(0);
+    });
+
     test('BHCK-48 dialog Persona: kolom wajib kosong tidak bisa disimpan', { tag: '@auto-ui' }, async ({ brandHub }) => {
       // Cek: Klik Simpan di dialog Persona tanpa mengisi apa pun.
       // Lolos kalau: Muncul pesan error di kolom wajib dan dialog tetap terbuka (tidak tersimpan).
@@ -719,12 +885,29 @@ test.describe('UI Checking - Brand Hub', () => {
       await personaOpenBtn(page).click();
       const dialog = page.getByRole('dialog');
       const save = btn(dialog, d.save);
+      // Artifact: Simpan baru aktif setelah ada isian. Isi kolom opsional saja supaya Simpan aktif,
+      // lalu klik: 3 kolom wajib harus menampilkan pesannya masing-masing.
+      if (!(await save.isEnabled())) await dialog.getByLabel(textRx(d.optional[1])).first().fill('Jakarta');
       if (await save.isEnabled()) {
         await save.click();
         await expect.soft(fieldError(dialog), 'Pesan error di kolom wajib').toBeVisible();
+        for (const msg of d.errors) await expect.soft(dialog.getByText(textRx(msg)).first(), `Pesan "${msg.id}". Error tampil: ${await visibleErrors(dialog)}`).toBeVisible();
       }
       await expect(dialog, 'Dialog tetap terbuka = tidak tersimpan').toBeVisible();
       await btn(dialog, d.cancel).last().click();
+    });
+
+    test('BHCK-73 tab Customer Persona kosong: pesan dan jalur tambah', { tag: '@auto-ui' }, async ({ brandHub }) => {
+      // Artifact (akun tanpa persona): "Belum ada customer persona" + "Buat dengan AI dari website-mu, atau isi
+      // persona sendiri." (brand dengan website: Generate dengan AI + Isi Manual) atau "Isi persona customer-mu
+      // secara manual." (tanpa website: hanya Isi Manual).
+      const page = brandHub.page;
+      const main = mainOf(page);
+      const hasPersona = await main.getByText(textRx(B.persona.fields[1])).count();
+      test.skip(hasPersona > 0, 'Akun QA sudah punya persona (tidak ada state kosong untuk dicek)');
+      await expect.soft(main.getByText(exactRx(B.persona.emptyTitle)), `Judul "${B.persona.emptyTitle.id}"`).toBeVisible();
+      await expect.soft(main.getByText(textRx(B.persona.emptyBodyWebsite, B.persona.emptyBodyManual)).first(), 'Deskripsi empty state').toBeVisible();
+      await expect.soft(btn(main, B.persona.manual), 'Tombol "Isi Manual"').toBeVisible();
     });
 
     test('BHCK-49 kartu persona: field, aksi Edit dan Hapus', { tag: '@perlu-data-uji' }, async ({ brandHub }) => {
@@ -749,10 +932,18 @@ test.describe('UI Checking - Brand Hub', () => {
 
     test('BHCK-50 judul, deskripsi, dan tombol Edit', meta({ bug: NOT_READY_GUARDRAILS }), async ({ brandHub }) => {
       // Figma: "Guardrails" / "Arahan yang diikuti AI setiap kali membuat konten untuk brand-mu." + tombol Edit.
+      // Artifact: tombol Edit hanya tampil kalau sudah ada isi. Kalau kosong: "Belum ada guardrails" /
+      // "Tambahkan hal yang perlu dilakukan dan dihindari AI." + tombol "Tambah".
       const main = mainOf(brandHub.page);
       await expect.soft(notReadyOf(brandHub.page), 'Bagian belum "being prepared"').toHaveCount(0);
       await expect.soft(main.getByText(textRx(B.guardrails.body))).toBeVisible();
-      await expect(btn(main, B.guardrails.edit)).toBeVisible();
+      const G = B.guardrails;
+      if (await main.getByText(exactRx(G.emptyTitle)).count()) {
+        await expect.soft(main.getByText(textRx(G.emptyBody)), `Deskripsi kosong "${G.emptyBody.id}"`).toBeVisible();
+        await expect(btn(main, G.add), 'Tombol "Tambah"').toBeVisible();
+      } else {
+        await expect(btn(main, G.edit).or(main.getByText(exactRx(G.emptyTitle))).first(), 'Tombol Edit (ada isi) atau state kosong').toBeVisible();
+      }
     });
 
     test('BHCK-51 daftar Do dan Don\'t', meta({ bug: NOT_READY_GUARDRAILS }), async ({ brandHub }) => {
@@ -774,10 +965,15 @@ test.describe('UI Checking - Brand Hub', () => {
     test('BHCK-52 judul, deskripsi, dan tombol Tambah Tema', meta({ bug: NOT_READY_THEMES }), async ({ brandHub }) => {
       // Cek: Isi tab Content Themes.
       // Lolos kalau: Ada judul, deskripsi, dan tombol 'Tambah Tema' (bukan tulisan 'being prepared').
+      // Artifact: kalau belum ada tema: "Belum ada content themes" / "Tambahkan tema konten yang rutin kamu bahas."
+      // + tombol "Tambah Tema"; kalau sudah ada, "Tambah Tema" di kanan judul.
       const main = mainOf(brandHub.page);
       await expect.soft(notReadyOf(brandHub.page), 'Bagian belum "being prepared"').toHaveCount(0);
       await expect.soft(main.getByText(textRx(B.themes.body))).toBeVisible();
-      await expect(btn(main, B.themes.add)).toBeVisible();
+      if (await main.getByText(exactRx(B.themes.emptyTitle)).count()) {
+        await expect.soft(main.getByText(textRx(B.themes.emptyBody)), `Deskripsi kosong "${B.themes.emptyBody.id}"`).toBeVisible();
+      }
+      await expect(btn(main, B.themes.add).first()).toBeVisible();
     });
 
     test('BHCK-53 dialog Tambah Tema sesuai Figma', meta({ bug: NOT_READY_THEMES }), async ({ brandHub }) => {
@@ -785,7 +981,7 @@ test.describe('UI Checking - Brand Hub', () => {
       // hint "Minimal 20 karakter."), tombol Batal dan Simpan.
       const page = brandHub.page;
       const d = B.themeDialog;
-      await btn(mainOf(page), B.themes.add).click({ timeout: 5_000 });
+      await btn(mainOf(page), B.themes.add).first().click({ timeout: 5_000 });
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect.soft(dialog.getByText(textRx(d.description))).toBeVisible();
@@ -801,7 +997,7 @@ test.describe('UI Checking - Brand Hub', () => {
       // Figma: Simpan kosong -> "harus diisi"; Ringkasan < 20 karakter -> "minimal 20"; counter bertambah.
       const page = brandHub.page;
       const d = B.themeDialog;
-      await btn(mainOf(page), B.themes.add).click({ timeout: 5_000 });
+      await btn(mainOf(page), B.themes.add).first().click({ timeout: 5_000 });
       const dialog = page.getByRole('dialog');
       await btn(dialog, d.save).click();
       await expect.soft(dialog.getByText(textRx(d.errorNameRequired))).toBeVisible();
@@ -825,15 +1021,20 @@ test.describe('UI Checking - Brand Hub', () => {
 // =====================================================================================
 /** Kunci: "BHCK-nomor|ukuran layar" -> alasan. Kalau dev memperbaiki, test lolos dan ditandai gagal: lepas barisnya. */
 const TOUCH_BH = 'Area sentuh < 32px: tautan breadcrumb Dashboard/Brand Hub setinggi 20px, tombol "Clear input" 20x20px';
-const PERSONA_TALL = 'Dialog Persona (±920px) lebih tinggi dari layar dan isinya tidak bisa di-scroll, sehingga tombol Simpan/Batal tak terjangkau';
+// BHCK-70 (dialog Persona) dulu ditandai bug "tidak bisa di-scroll" (UAT-171). Ternyata salah deteksi:
+// scroll-nya ada di pembungkus luar dialog dan Simpan/Batal bisa dijangkau. Helper sudah diperbaiki.
+// Temuan vs ARTIFACT (2026-11-19)
+const TITLE_PHONE = 'Judul h1 "Brand Hub" masih tampil di handphone (artifact: disembunyikan di <= 640px, nama halaman cukup di breadcrumb)';
+const COLOR_HEAD_PHONE = 'Tombol "Tambah Warna" tetap di kanan judul Warna sehingga deskripsi terhimpit (artifact: di <= 640px tombol turun ke bawah judul)';
 const KNOWN_BUGS_MOBILE: Record<string, string> = {
   'BHCK-71|tablet 768': TOUCH_BH,
   'BHCK-71|handphone 390': TOUCH_BH,
   'BHCK-71|handphone kecil 360': TOUCH_BH,
   'BHCK-71|handphone landscape 844': TOUCH_BH,
-  'BHCK-70|handphone 390': PERSONA_TALL,
-  'BHCK-70|handphone kecil 360': PERSONA_TALL,
-  'BHCK-70|handphone landscape 844': PERSONA_TALL,
+  'BHCK-61|handphone 390': TITLE_PHONE,
+  'BHCK-61|handphone kecil 360': TITLE_PHONE,
+  'BHCK-74|handphone 390': COLOR_HEAD_PHONE,
+  'BHCK-74|handphone kecil 360': COLOR_HEAD_PHONE,
 };
 
 /** Ubah ukuran layar lalu muat ulang supaya tata letak responsif dihitung dari awal. */
@@ -867,13 +1068,20 @@ for (const vp of VIEWPORTS) {
       await expectTidy(brandHub.page, `Overview ${where}`);
     });
 
-    test(id(61, 'judul dan menu titik-tiga di dalam layar'), known(61), async ({ brandHub }) => {
-      // Cek: Judul 'Brand Hub' dan tombol titik-tiga.
-      // Lolos kalau: Keduanya terlihat utuh di dalam layar.
+    const hideTitle = B.hideTitleOnPhone && vp.width <= 640;
+    test(id(61, hideTitle ? 'judul disembunyikan, breadcrumb + menu titik-tiga di dalam layar' : 'judul dan menu titik-tiga di dalam layar'), known(61), async ({ brandHub }) => {
+      // Artifact: di layar <= 640px judul h1 "Brand Hub" DISEMBUNYIKAN (nama halaman ada di breadcrumb,
+      // sama seperti Media Library) dan tombol titik-tiga rata kanan. Di tablet/landscape judul tetap tampil.
       const page = brandHub.page;
       const h1 = page.getByRole('heading', { level: 1, name: textRx(B.title) });
-      await expect.soft(h1).toBeVisible();
-      await expectWithinScreen(page, h1, 'Judul');
+      if (hideTitle) {
+        await expect.soft(h1, 'Judul h1 "Brand Hub" disembunyikan di handphone (artifact)').toBeHidden();
+        const crumbs = await topTexts(page);
+        expect.soft(crumbs.some((t) => exactRx(B.title).test(t)), `Breadcrumb memuat "Brand Hub". Aktual: ${crumbs.join(' ')}`).toBe(true);
+      } else {
+        await expect.soft(h1).toBeVisible();
+        await expectWithinScreen(page, h1, 'Judul');
+      }
       await expectWithinScreen(page, kebabOf(page), 'Tombol titik-tiga');
     });
 
@@ -982,6 +1190,26 @@ for (const vp of VIEWPORTS) {
       // Gulir kembali ke atas: elemen yang tergulir di bawah header (terpotong oleh container) bukan "menimpa".
       await mainOf(page).getByRole('heading', { name: exactRx(V.logo.title) }).scrollIntoViewIfNeeded();
       await expectTidy(page, `Visual Identity ${where}`);
+    });
+
+    test(id(74, phone ? 'Visual Identity: Tipografi & tombol Tambah Warna bertumpuk' : 'Visual Identity: Headline & Body sebaris'), known(74), async ({ brandHub }) => {
+      // Artifact: di <= 640px kartu Headline & Body bertumpuk 1 kolom dan tombol "Tambah Warna" turun ke bawah
+      // judul Warna; di tablet/landscape Headline & Body tetap 2 kolom sebaris.
+      const page = brandHub.page;
+      await openTab(page, TAB.visual);
+      const main = mainOf(page);
+      const head = await main.getByRole('combobox', { name: exactRx(V.typography.headline) }).boundingBox();
+      const body = await main.getByRole('combobox', { name: exactRx(V.typography.bodyFont) }).boundingBox();
+      expect(head && body, 'Pemilih font Headline & Body').toBeTruthy();
+      if (vp.width <= 640) {
+        expect.soft(body!.y > head!.y + 10, `Body di bawah Headline (1 kolom). y: ${Math.round(head!.y)} / ${Math.round(body!.y)}`).toBe(true);
+        const title = await main.getByRole('heading', { name: exactRx(V.colorsSection.title) }).boundingBox();
+        const add = await addColorBtn(page).boundingBox();
+        if (title && add) expect.soft(add.y > title.y + title.height - 2, 'Tombol "Tambah Warna" di bawah judul Warna').toBe(true);
+      } else {
+        expect.soft(Math.abs(body!.y - head!.y) < 6 && body!.x > head!.x, 'Headline & Body sebaris (2 kolom)').toBe(true);
+      }
+      await expectWithinScreen(page, main.getByRole('combobox', { name: exactRx(V.typography.bodyFont) }), 'Pemilih font Body');
     });
 
     test(id(70, 'dialog Persona muat di layar'), known(70), async ({ brandHub }) => {

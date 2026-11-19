@@ -98,7 +98,13 @@ export const BRAND_HUB = {
   },
 
   // -----------------------------------------------------------------------------------
-  // Nilai di bawah ini dari Figma "[CA-OPT-DM] Brand Hub" (file e4nIDyITffNKlmeUeaSEfL, dibaca 2026-11-18).
+  // SUMBER NILAI (urutan prioritas, keputusan QA 2026-11-19):
+  //  1. ARTIFACT = prototype HTML Brand Hub https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG
+  //     (mengikuti tiket AC-01..AC-04). Kalau berbeda dengan Figma, ARTIFACT yang dipakai.
+  //     Nilai yang hanya ada di artifact ditandai "ARTIFACT".
+  //  2. Figma "[CA-OPT-DM] Brand Hub" (file e4nIDyITffNKlmeUeaSEfL, dibaca 2026-11-18) untuk hal yang tidak ada di artifact.
+  // Pengecualian: URL per tab tetap path /brand-hub/<slug> (artifact memakai #hash hanya karena link artifact
+  // tidak bisa membawa path/query; itu batasan hosting prototype, bukan keputusan desain).
   // Dipakai oleh tests/ui-checking/brand-hub.spec.ts (BHCK-xx).
   // -----------------------------------------------------------------------------------
   /** Tab Overview (selalu pertama, aktif saat Brand Hub dibuka). */
@@ -128,14 +134,36 @@ export const BRAND_HUB = {
     statuses: [L('Lengkap', 'Complete'), L('Belum Lengkap', 'Incomplete'), L('Belum Diisi', 'Not Filled')],
     /** Tombol aksi di kaki kartu. */
     actions: [L('Edit'), L('Tambah', 'Add')],
-    /** Kartu kosong yang teksnya ada di Figma. */
-    emptyVisual: { title: L('Belum ada visual identity', 'No Visual Identity Yet'), body: L('Tambahkan logo, warna, dan font brand-mu.', 'Add your brand logo, colors, and fonts.') },
-    emptyGuardrails: { title: L('Belum Ada Guardrails', 'No Guardrails Yet'), body: L('Tentukan aturan wajib serta hal yang boleh dan perlu dihindari.', 'Set the required rules plus what to do and what to avoid.') },
+    /** Kartu kosong (status "Belum Diisi"). Teks dari ARTIFACT (Figma hanya punya Visual Identity & Guardrails). */
+    emptyCards: {
+      'Brand Profile': { title: L('Belum ada Brand Profile', 'No Brand Profile Yet'), body: L('Isi nama, industri, dan deskripsi singkat brand-mu.', 'Add your brand name, industry, and a short description.') },
+      'Visual Identity': { title: L('Belum ada Visual Identity', 'No Visual Identity Yet'), body: L('Tambahkan logo, warna, dan font brand-mu.', 'Add your brand logo, colors, and fonts.') },
+      'Customer Persona': { title: L('Belum ada customer persona', 'No Customer Persona Yet'), body: L('Tambahkan target customer yang ingin kamu tuju.', 'Add the target customer you want to reach.') },
+      // ARTIFACT (AC-01: "aturan wajib" dihapus, Guardrails hanya Do/Don't). Figma lama: "Tentukan aturan wajib serta hal yang boleh dan perlu dihindari."
+      Guardrails: { title: L('Belum ada Guardrails', 'No Guardrails Yet'), body: L("Tentukan hal yang perlu dilakukan (Do) dan dihindari (Don't) AI.", "Set what AI should do (Do) and avoid (Don't).") },
+      'Content Themes': { title: L('Belum ada Content Themes', 'No Content Themes Yet'), body: L('Tambahkan tema konten yang rutin kamu bahas.', 'Add the content themes you cover regularly.') },
+    } as Record<string, { title: Label; body: Label }>,
+    /** Tinggi tombol Edit/Tambah di kaki kartu (px), jarak antar kartu (px) desktop/tablet dan handphone. */
+    actionHeight: 32,
+    gridGap: 20,
+    gridGapPhone: 16,
   },
+
+  /** Dialog konfirmasi Reset Brand Kit (ARTIFACT). */
+  resetDialog: {
+    title: L('Reset Brand Kit?'),
+    body: L('Semua isi Brand Kit akan dihapus, termasuk hasil AI dan isian manual. Kamu akan mulai lagi dari awal.', 'Everything in the Brand Kit will be deleted'),
+    confirm: L('Reset Brand Kit'),
+  },
+
+  /** Breadcrumb (ARTIFACT): "Brand Hub / <tab aktif>", termasuk "Brand Hub / Overview" di Overview. */
+  breadcrumbOverview: L('Overview'),
+  /** ARTIFACT: di layar <= 640px judul h1 "Brand Hub" disembunyikan (nama halaman ada di breadcrumb). */
+  hideTitleOnPhone: true,
 
   /** State gagal memuat (Figma: Brand Hub / Brand Profile, varian error=true). */
   errorState: {
-    title: L('Gagal Memuat Brand Hub', 'Failed to Load Brand Hub', 'Failed to load Brand Hub'),
+    title: L('Gagal memuat Brand Hub', 'Failed to Load Brand Hub', 'Failed to load Brand Hub'),
     body: L('Periksa koneksimu dan coba lagi.', 'Check your connection and try again.'),
     retry: L('Coba Lagi', 'Try Again', 'Retry'),
   },
@@ -154,6 +182,22 @@ export const BRAND_HUB = {
     cancel: L('Batal', 'Cancel'),
     save: L('Simpan', 'Save'),
     savedToast: L('Brand Profile berhasil disimpan', 'Brand Profile saved successfully', 'Brand Profile saved'),
+    // ---- ARTIFACT
+    nameMax: 80,
+    taglineMax: 80,
+    placeholders: {
+      name: L('Contoh: Kopi Senja', 'Example: Kopi Senja'),
+      tagline: L('Contoh: Segelas hangat di tiap senja', 'Example: A warm cup every dusk'),
+      description: L('Contoh: Kedai kopi lokal dengan biji pilihan petani Jawa Barat', 'Example: A local coffee shop'),
+      industry: L('Pilih industri', 'Select industry', 'Choose industry'),
+    },
+    errors: {
+      nameRequired: L('Nama perusahaan / bisnis harus diisi.', 'Company / business name is required.'),
+      industryRequired: L('Industri harus dipilih.', 'Industry is required.'),
+      descriptionRequired: L('Deskripsi harus diisi.', 'Description is required.'),
+      descriptionShort: L('Deskripsi minimal 20 karakter.', 'Description must be at least 20 characters.'),
+    },
+    cancelledToast: L('Perubahan dibatalkan', 'Changes discarded', 'Changes cancelled'),
   },
 
   /** Dialog "Buang Perubahan?" saat pindah tab / klik breadcrumb dengan perubahan belum disimpan. */
@@ -167,7 +211,14 @@ export const BRAND_HUB = {
 
   /** Visual Identity: Logo, Warna, Tipografi. */
   visual: {
-    logo: { title: L('Logo'), body: L('Logo utama yang dipakai AI di konten brand-mu.', 'The main logo AI uses in your brand content.') },
+    logo: {
+      title: L('Logo'),
+      body: L('Logo utama yang dipakai AI di konten brand-mu.', 'The main logo AI uses in your brand content.'),
+      // ---- ARTIFACT
+      dropText: L('Klik untuk upload atau seret file ke sini', 'Click to upload or drag and drop'),
+      errorType: L('Format file belum didukung. Gunakan PNG, JPG, SVG, atau WebP.', 'File format is not supported'),
+      errorSize: L('Ukuran logo lebih dari 2 MB. Coba kompres dulu, lalu upload lagi.', 'Logo is larger than 2 MB'),
+    },
     colorsSection: {
       title: L('Warna', 'Colors'),
       /** Annotation Figma: semua warna opsional, maksimal 5. */
@@ -176,13 +227,23 @@ export const BRAND_HUB = {
       add: L('Tambah Warna', 'Add Color'),
       /** Peran mengikuti urutan kartu: pertama Primary, kedua Secondary, sisanya Neutral. */
       roles: ['Primary', 'Secondary', 'Neutral', 'Neutral', 'Neutral'],
-      invalidHex: L('Kode hex tidak valid', 'Invalid hex code'),
+      // ARTIFACT. Figma lama: "Kode hex tidak valid".
+      invalidHex: L('Format kode hex belum valid. Contoh: #F3BD2B.', 'Invalid hex code', 'Hex code format is not valid'),
+      // ---- ARTIFACT
+      hexMaxLength: 7,
+      hexPlaceholder: '#000000',
+      /** Ukuran kotak warna (swatch) di editor (px). */
+      swatchSize: 40,
     },
     typography: {
       title: L('Tipografi', 'Typography'),
       body: L('Font untuk judul dan teks isi di konten brand-mu.', 'Fonts for headlines and body text in your brand content.'),
       headline: L('Headline'),
       bodyFont: L('Body'),
+      // ---- ARTIFACT: combobox dari daftar font (tanpa teks bebas)
+      placeholder: L('Pilih font', 'Select font', 'Choose font'),
+      notFound: L('Font tidak ditemukan. Coba kata kunci lain.', 'Font not found'),
+      /** Di handphone (<= 640px) kartu Headline & Body bertumpuk 1 kolom; tablet/desktop 2 kolom. */
     },
   },
 
@@ -194,6 +255,11 @@ export const BRAND_HUB = {
     /** Brand tanpa website: hanya jalur manual. */
     manual: L('Isi Manual', 'Fill Manually'),
     fields: [L('Profil Customer', 'Customer Profile'), L('Masalah / Kebutuhan Utama', 'Main Problem / Need'), L('Budget / Daya Beli', 'Budget / Purchasing Power'), L('Lokasi', 'Location'), L('Pertimbangan Membeli', 'Buying Considerations', 'Purchase Considerations')],
+    // ---- ARTIFACT: empty state tab Customer Persona
+    emptyTitle: L('Belum ada customer persona', 'No customer persona yet'),
+    /** Brand dengan website (AI bisa membaca) / tanpa website (hanya isi manual). */
+    emptyBodyWebsite: L('Buat dengan AI dari website-mu, atau isi persona sendiri.', 'Create with AI from your website'),
+    emptyBodyManual: L('Isi persona customer-mu secara manual.', 'Fill in your customer persona manually.'),
   },
 
   /** Guardrails (Figma: Do dan Don't). */
@@ -204,6 +270,10 @@ export const BRAND_HUB = {
     do: L('Do'),
     dont: L("Don't", "Don't", 'Don’t'),
     savedToast: L('Guardrails berhasil disimpan', 'Guardrails saved successfully'),
+    // ---- ARTIFACT: kosong total (mode lihat)
+    emptyTitle: L('Belum ada guardrails', 'No guardrails yet'),
+    emptyBody: L('Tambahkan hal yang perlu dilakukan dan dihindari AI.', 'Add what AI should do and avoid.'),
+    add: L('Tambah', 'Add'),
   },
 
   /** Content Themes. */
@@ -211,6 +281,10 @@ export const BRAND_HUB = {
     title: L('Content Themes'),
     body: L('Topik rutin yang dibahas brand-mu, dipakai AI sebagai arah konten.', 'Recurring topics your brand covers, used by AI as content direction.'),
     add: L('Tambah Tema', 'Add Theme'),
+    // ---- ARTIFACT
+    emptyTitle: L('Belum ada content themes', 'No content themes yet'),
+    emptyBody: L('Tambahkan tema konten yang rutin kamu bahas.', 'Add the content themes you cover regularly.'),
+    max: 10,
   },
 
   /** Teks staging untuk bagian yang belum dikerjakan (bukan dari Figma). */
@@ -219,6 +293,26 @@ export const BRAND_HUB = {
   /** Dialog "Edit Persona" (Customer Persona). */
   personaDialog: {
     description: L('Rapikan hasil AI supaya sesuai dengan customer brand-mu.', 'Refine the AI output'),
+    // ---- ARTIFACT
+    /** Deskripsi dialog Tambah Persona (persona baru). "Rapikan hasil AI ..." hanya untuk edit persona AI. */
+    addDescription: L('Tulis gambaran customer yang ingin kamu tuju.', 'Describe the customer you want to reach.'),
+    addTitle: L('Tambah Persona', 'Add Persona'),
+    close: L('Tutup', 'Close'),
+    /** maxlength per kolom, urutan: Nama, Profil, Kebutuhan, Budget, Lokasi, Pertimbangan. */
+    maxLengths: [60, 240, 240, 120, 120, 240],
+    placeholders: [
+      L('Contoh: Pemilik UMKM Kuliner', 'e.g. Culinary SME Owner'),
+      L('Contoh: Pemilik usaha kecil usia 25–40 tahun', 'e.g. Small business owners aged 25–40'),
+      L('Contoh: Butuh konten promosi yang cepat dibuat tanpa tim desain.', 'e.g. Needs promotional content that is quick to make'),
+      L('Contoh: Rp500 ribu–2 juta per bulan untuk promosi', 'e.g. Rp500k–2 million per month'),
+      L('Contoh: Jabodetabek dan kota besar di Jawa', 'e.g. Greater Jakarta and major cities in Java'),
+      L('Contoh: Harga terjangkau, hasil terlihat profesional, dan mudah dipakai.', 'e.g. Affordable price, professional-looking results'),
+    ],
+    errors: [
+      L('Nama persona harus diisi.', 'Persona name is required.'),
+      L('Profil customer harus diisi.', 'Customer profile is required.'),
+      L('Masalah atau kebutuhan utama harus diisi.', 'Main problem or need is required.'),
+    ],
     required: [
       L('Nama Persona', 'Persona Name'),
       L('Profil Customer', 'Customer Profile'),
