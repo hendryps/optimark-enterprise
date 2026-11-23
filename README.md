@@ -51,6 +51,7 @@ default; pakai perintah `test:tokens` / `test:destructive` kalau memang ingin me
 | `src/config/env.ts` | Membaca `.env` (URL staging, akun QA, timeout) |
 | `playwright.config.ts` | Pengaturan Playwright (browser, timeout, laporan, filter test berat) |
 | `docs/test-id-mapping.csv` | Pemetaan ID lama (Google Sheet) ke ID baru beserta file test-nya |
+| `docs/article-generator-test-cases.md` | 138 test case Article Generator (`TC-AG-xxx`, ID sama dengan Google Sheet) + status otomasi, untuk `tests/e2e/article-generator/` |
 
 ## 4. Cara membaca dan menulis test
 

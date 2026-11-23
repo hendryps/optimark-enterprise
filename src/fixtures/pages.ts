@@ -10,6 +10,7 @@
  * Semua fixture di sini memakai tab `app` (sudah login) kecuali `auth` dan `onboarding`.
  */
 import { AssistantPage } from '../pages/ai-assistant-page';
+import { ArticleGeneratorPage } from '../pages/article-generator-page';
 import { AuthPage } from '../pages/auth-page';
 import { BillingPage } from '../pages/billing-page';
 import { BrandHubPage } from '../pages/brand-hub-page';
@@ -62,6 +63,7 @@ export interface PageFixtures {
   assistant: AssistantPage;
   imageGen: ImageGeneratorPage;
   videoGen: VideoGeneratorPage;
+  articleGen: ArticleGeneratorPage;
   seo: SeoPage;
   articles: ArticlesPage;
   articleForm: ArticlesPage;
@@ -91,6 +93,8 @@ export const pagesTest = sessionsTest.extend<PageFixtures>({
   assistant: async ({ app }, use) => use(await new AssistantPage(app).open()),
   imageGen: async ({ app }, use) => use(await new ImageGeneratorPage(app).open()),
   videoGen: async ({ app }, use) => use(await new VideoGeneratorPage(app).open()),
+  /** Article Generator (/article-generator), Brief kosong (tiap test memakai profil browser baru). */
+  articleGen: async ({ app }, use) => use(await new ArticleGeneratorPage(app).open()),
   seo: async ({ app }, use) => use(await new SeoPage(app).open()),
   mediaLibrary: async ({ app }, use) => use(await new MediaLibraryPage(app).open()),
   brandHub: async ({ app }, use) => use(await new BrandHubPage(app).open()),
