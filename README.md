@@ -45,6 +45,7 @@ default; pakai perintah `test:tokens` / `test:destructive` kalau memang ingin me
 | `tests/e2e/<menu>/*.spec.ts` | Test, satu folder per menu (`dashboard`, `auth`, `seo`, ...) |
 | `tests/ui-checking/` | Cek UI per fitur vs desain: **Brand Hub** (`brand-hub.spec.ts`, BHCK), **Image Generator** (`image-generator.spec.ts`, IGCK), **Media Library** (MLCK), **Auth** (AUCK), termasuk tablet/HP. Lihat [tests/ui-checking/README.md](tests/ui-checking/README.md) |
 | `tests/ui-compare/` | Data desain bersama (`design-spec.ts`) dan helper (`ui-helpers.ts`, `responsive-helpers.ts`). Kedua folder UI memakai config sendiri `playwright.ui.config.ts` (`npm run test:ui`, laporan `npm run report:ui`) |
+| `tests/sanity/` | **Sanity test** before/after deploy dari Google Sheet: `optimark/` (SAN-001…074) dan `pbo/` (PBO-001…069, staging-pbo). Config `playwright.sanity.config.ts`, jalankan `npm run test:sanity` / `test:sanity:optimark` / `test:sanity:pbo`. Lihat [tests/sanity/README.md](tests/sanity/README.md) |
 | `src/pages/` | **Page object**: semua locator dan langkah per halaman (`dashboard-page.ts`, ...), dasar bersama di `base-page.ts` dan `generator-page.ts` |
 | `src/fixtures/` | **Fixture**: `sessions.ts` (browser + login), `pages.ts` (halaman siap pakai), `account-state.ts` (skip sesuai kondisi akun), `auth.ts` (Mailsac + akun dummy), `index.ts` (pintu masuk) |
 | `src/utils/` | `text.ts` (pencarian teks dua bahasa), `case-info.ts` (`meta()` untuk skip/bug/token), `mailsac.ts`, `new-account.ts`, `sample-files.ts` |

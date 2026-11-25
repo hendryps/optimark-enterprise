@@ -37,6 +37,8 @@ interface SessionOptions {
   locale?: string;
   /** Pakai alamat staging sebagai baseURL. */
   withBaseUrl?: boolean;
+  /** baseURL lain selain staging Optimark, mis. alamat PBO. */
+  baseUrl?: string;
   /** Batas tunggu aksi (ms). */
   timeoutMs?: number;
 }
@@ -52,7 +54,7 @@ export async function openSession(browser: Browser, options: SessionOptions = {}
   const context: BrowserContext = await browser.newContext({
     storageState: options.storageState,
     locale: options.locale,
-    baseURL: options.withBaseUrl === false ? undefined : env.baseUrl,
+    baseURL: options.withBaseUrl === false ? undefined : (options.baseUrl ?? env.baseUrl),
     recordVideo: { dir: videoDir, size: { width: 1280, height: 720 } },
   });
   context.setDefaultTimeout(options.timeoutMs ?? env.defaultTimeoutMs);

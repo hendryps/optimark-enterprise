@@ -20,6 +20,8 @@ function num(name: string, fallback: number): number {
 export const env = {
   /** Alamat staging tanpa garis miring di belakang. */
   baseUrl: (process.env.BASE_URL ?? 'https://staging-app.optimark.ai').replace(/\/+$/, ''),
+  /** Alamat PBO / Back Office (sanity test PBO) tanpa garis miring di belakang. */
+  pboUrl: (process.env.PBO_URL ?? 'https://staging-pbo.optimark.ai').replace(/\/+$/, ''),
   /** false (default) = browser TAMPIL; true = berjalan tanpa tampilan. */
   headless: (process.env.HEADLESS ?? 'false').toLowerCase() === 'true',
   /** Jeda tiap aksi (ms). 1000 = 1 detik supaya jalannya test mudah diikuti. */
@@ -46,6 +48,15 @@ const PREFIX: Record<Role, string> = {
 /** Email dan password sebuah peran akun (string kosong kalau belum diisi di .env). */
 export function credentials(role: Role): { email: string; password: string } {
   const prefix = PREFIX[role];
+  return { email: process.env[`${prefix}_EMAIL`] ?? '', password: process.env[`${prefix}_PASSWORD`] ?? '' };
+}
+
+/**
+ * Akun PBO (login lewat SSO sso.usahakreatif.co.id). PBO_EMAIL / PBO_PASSWORD = akun Super Admin;
+ * PBO_B_EMAIL / PBO_B_PASSWORD = akun staf kedua (opsional) untuk persetujuan refund maker-checker.
+ */
+export function pboCredentials(second = false): { email: string; password: string } {
+  const prefix = second ? 'PBO_B' : 'PBO';
   return { email: process.env[`${prefix}_EMAIL`] ?? '', password: process.env[`${prefix}_PASSWORD`] ?? '' };
 }
 

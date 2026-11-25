@@ -12,6 +12,11 @@
     "test:ui": "playwright test -c playwright.ui.config.ts",
     "test:ui:destructive": "cross-env INCLUDE=destructive playwright test -c playwright.ui.config.ts",
     "report:ui": "playwright show-report playwright-report-ui",
+    "test:sanity": "playwright test -c playwright.sanity.config.ts",
+    "test:sanity:optimark": "playwright test -c playwright.sanity.config.ts --project=optimark",
+    "test:sanity:pbo": "playwright test -c playwright.sanity.config.ts --project=pbo",
+    "test:sanity:all": "cross-env INCLUDE=all playwright test -c playwright.sanity.config.ts",
+    "report:sanity": "playwright show-report playwright-report-sanity",
     "test:list": "playwright test --list",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report playwright-report"
