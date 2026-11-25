@@ -5,14 +5,14 @@ Pengecekan tampilan **Media Library**, **Brand Hub**, **Image Generator**, dan *
 - Media Library: Figma **[CA-OPT-DM] Media Library** https://www.figma.com/design/XVZMh3Z6BySuZINeDWL0Mo (sebelumnya prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG)
 - Auth: teks staging English + Bahasa Indonesia (belum ada Figma khusus)
 - Brand Hub: Figma **[CA-OPT-DM] Brand Hub** https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL
-- Image Generator: Figma **[CA-OPT-DM] Image Generator** https://www.figma.com/design/Ip8jC77aoZAfOdrZ8e2dMt
+- Image Generator: artifact prototype https://claude.ai/artifact/MUsmhnpmtADx7P4ykWWg1w (acuan utama sejak 2026-11-24; Figma lama [CA-OPT-DM] Image Generator)
 
 | File | Isi | ID test |
 |---|---|---|
 | `auth.spec.ts` | Login, Register, Forgot Password, Verify Email, ganti bahasa, alur email (Mailsac), tablet/HP. Lihat bagian **Auth** di bawah | AUCK-01 .. AUCK-45 |
 | `media-library.spec.ts` | Cek UI desktop, alur data, dan tablet/handphone (MLCK-69..82 dijalankan di 4 ukuran layar) | MLCK-01 .. MLCK-87 |
 | `brand-hub.spec.ts` | Brand Hub vs artifact + Figma: header, tab, Overview, state error, Brand Profile, Visual Identity, Customer Persona, Guardrails, Content Themes, tablet/handphone (BHCK-60..71, 74 di 4 ukuran layar). Lihat bagian **Brand Hub** di bawah | BHCK-01 .. BHCK-74 |
-| `image-generator.spec.ts` | Image Generator vs Figma: tab, chip kategori, grid template, detail template, kotak prompt, Use template, Riwayat, tablet/handphone (IGCK-50..58 di 4 ukuran layar). Lihat bagian **Image Generator** di bawah | IGCK-01 .. IGCK-58 |
+| `image-generator.spec.ts` | Image Generator vs artifact: navigasi, tab, chip kategori, grid template, detail template, kotak prompt + menu toolbar, Gunakan template, Riwayat, tablet/handphone (IGCK-50..60 di 4 ukuran layar). Lihat bagian **Image Generator** di bawah | IGCK-01 .. IGCK-60 |
 
 Nilai desain (teks, ukuran, urutan) ada di `../ui-compare/design-spec.ts` (objek `MEDIA`, `BRAND_HUB`, `IMAGE_GEN`, `AUTH`),
 helper di `../ui-compare/ui-helpers.ts` dan `../ui-compare/responsive-helpers.ts`. Desain berubah? Edit `design-spec.ts` saja.
@@ -175,32 +175,35 @@ Karena tidak menentu, BHCK-43 tidak memakai `test.fail()`: test mengklik sekali 
 
 # Image Generator (`image-generator.spec.ts`)
 
-Desain acuan: Figma **[CA-OPT-DM] Image Generator** (https://www.figma.com/design/Ip8jC77aoZAfOdrZ8e2dMt), halaman
-Template, Use template, dan Generate image (desktop 1440, tablet 768, mobile 375). Nilai desain di `../ui-compare/design-spec.ts`
-(objek `IMAGE_GEN`). Menggantikan cek Template lama TPLUI (file lamanya sudah dihapus).
+Acuan: **artifact prototype** https://claude.ai/artifact/MUsmhnpmtADx7P4ykWWg1w (dibaca 2026-11-24). Artifact menang atas
+Figma lama. Staging sesuai artifact = lolos, selain itu = temuan. Nilai desain di `../ui-compare/design-spec.ts` (objek `IMAGE_GEN`).
+Breakpoint artifact: HP <= 640px, tablet 641-1024px, desktop >= 1025px. Staging dibuka dengan cookie `locale=id`.
 
 ```bash
 npm run test:ui -- image-generator.spec.ts            # semua
-npm run test:ui -- --grep "IGCK-2[4-9]"               # grup Use template
+npm run test:ui -- --grep "IGCK-3[1-6]"               # grup Gunakan template
 npm run test:ui -- --grep "Image Generator H"         # grup H (tablet/HP) saja
 ```
 
 | Grup | ID | Yang dicek |
 |---|---|---|
-| A. Header & tab | 01-04 | breadcrumb "Image Generator / tab", tab Template + Riwayat (urutan, aktif default), tinggi 36 / 14px/600 / warna / ikon, kolom konten 1112px |
-| B. Chip kategori | 05-09 | daftar kategori Figma, "Semua" pertama + aktif, satu chip aktif, chip 36px 14/600 + ikon, kategori video tidak tampil |
-| C. Grid template | 10-13 | gambar termuat, jarak 8px + sudut membulat, tombol Gunakan saat hover, Muat lebih banyak |
-| D. Detail template | 14-16 | modal 1024x600, isi (pratinjau, Cara pakai 4 langkah, Gunakan Template, tutup), tutup dengan X/Escape |
-| E. Kotak prompt | 17-23 | 640px melayang di tengah bawah, upload 72x72, placeholder 16px, tombol "n / Gambar" (nonaktif saat kosong), toolbar Model/1:1/1K/Sedang/jumlah, tanpa "Advanced settings", toggle Brand Hub |
-| F. Use template | 24-29 | strip template + hapus + instruksi opsional, upload foto produk Wajib, menu perangkat/Media Library, picker Media Library 720px, dialog "Ganti template?" (Batal), hapus template |
-| G. Riwayat | 30-32 | cari + Status + Tanggal, state kosong, kartu riwayat (`@perlu-data-uji`) |
-| H. Tablet & Handphone | 50-58 | per ukuran layar: halaman rapi, tab (HP dibagi dua), chip satu baris digeser, kotak prompt muat, detail template (HP bertumpuk), menu + picker, dialog Ganti template, Riwayat, area sentuh |
+| A. Halaman & navigasi | 01-06 | menu sidebar "Image Generator" aktif, breadcrumb "Image Generator / tab", tab Template + Riwayat (urutan, ikon, aktif default), tab 36px 14/600 + warna, sudut 8px, sidebar 256px + kolom konten 1048px |
+| B. Chip kategori | 07-11 | daftar + urutan kategori artifact, "Semua" pertama + aktif, pilih kategori memfilter grid, gaya chip (36px, padding 12, ikon 16, warna aktif/tidak), kategori video tidak tampil |
+| C. Grid template | 12-15 | gambar termuat + nama "template, kategori", grid rata (tinggi sebaris sama, gap 8, sudut 12), tombol "Gunakan" saat hover, Muat lebih banyak (catatan) |
+| D. Detail template | 16-20 | modal 1024x600 (pratinjau kiri), isi (kategori, nama, badge, Cara memakai 4 langkah Wajib/Opsional, Gunakan Template), deskripsi, tutup X/Escape, Gunakan Template memasang template |
+| E. Kotak prompt | 21-30 | 640px di tengah bawah (sudut 16, padding 10), upload "Gambar" 72x72, placeholder 16/24, toggle Brand Hub, tombol "n / Gambar", toolbar 5 tombol, tanpa "Pengaturan lanjutan", menu Model, menu Orientasi/Resolusi/Kualitas/Jumlah, warna |
+| F. Gunakan template | 31-36 | strip template (badge, "kategori · rasio", Lepas template), tile Produk wajib + menu Unggah Lokal/Pilih Media Library, picker 720px "Dipilih: 0", dialog "Ganti template?" 400px, lepas template, strip membuka detail |
+| G. Riwayat | 37-42 | filter cari/Status/Tanggal 36px, state kosong, grup riwayat (tanggal, gambar, kartu info 248px), badge "n token", detail hasil 1024x600, Unduh saat hover |
+| H. Tablet & Handphone | 50-60 | per ukuran layar: halaman rapi, sidebar (tablet ikon 64px, HP tersembunyi), tab (HP dibagi dua, tablet selebar isi), chip digeser tanpa scrollbar, kotak prompt muat + tidak tertutup, toolbar (HP: Model + Pengaturan), detail template (HP bertumpuk, tablet dua kolom), picker, dialog Ganti template, Riwayat, area sentuh |
 
 Aman: tombol Generate **tidak pernah** diklik (tanpa token), template selalu dilepas lagi, dialog ditutup.
 
-Bug terkonfirmasi (2026-11-18) di objek `BUG` dan `KNOWN_BUGS_MOBILE` di atas file: sidebar tidak diciutkan
-(grid 1048px vs 1112px), chip kategori berbeda, toolbar tanpa 1K/Sedang/jumlah, ada baris "Advanced settings",
-Riwayat tanpa cari/Status/Tanggal, area sentuh breadcrumb dan "Advanced settings" < 32px.
+Bug terkonfirmasi ada di objek `BUG` dan `KNOWN_BUGS_MOBILE` di atas file (kunci `IGCK-nomor|ukuran layar`).
+
+**Cek kunci jawaban** (setelah artifact berubah): simpan `index.html`, `tokens/`, `assets/` artifact ke satu folder,
+jalankan server lokal di folder itu (mis. `python -m http.server 8765`), lalu
+`IG_REF_URL=http://127.0.0.1:8765/index.html npm run test:ui -- image-generator.spec.ts`. Di mode ini tanda bug diabaikan
+dan semua test harus lolos; kalau ada yang gagal, berarti test/`IMAGE_GEN` belum mengikuti artifact terbaru.
 
 ---
 
