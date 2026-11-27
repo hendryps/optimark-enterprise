@@ -11,7 +11,10 @@
  *   npm run test:ui:destructive     -> ikut menjalankan test @destructive (upload/buat/hapus data di staging)
  */
 import { defineConfig } from '@playwright/test';
-import { env } from './src/config/env';
+import { assertStaging, env } from './src/config/env';
+
+// Test E2E / cek UI membuat & menghapus data, jadi tidak boleh diarahkan ke prod.
+assertStaging('playwright.ui.config.ts (cek UI)');
 
 /** Test @destructive (mengubah data staging) dilewati kecuali INCLUDE=destructive atau INCLUDE=all. */
 const include = (process.env.INCLUDE ?? '').toLowerCase();

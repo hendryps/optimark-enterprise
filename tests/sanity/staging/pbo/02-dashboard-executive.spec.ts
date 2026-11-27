@@ -1,11 +1,11 @@
 /**
- * Sanity PBO — Dashboard & Executive Summary (PBO-004 s/d PBO-012).
+ * Sanity STAGING PBO — Dashboard & Executive Summary (PBO-004 s/d PBO-012).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
  */
-import { expectDownload, expectHealthy, optionsOf, pick } from '../../../src/utils/sanity';
-import { firstInt, rx, rxExact } from '../../../src/utils/text';
-import { expect, tc, test } from '../../../src/fixtures/sanity';
-import type { PboPage } from '../../../src/pages/pbo-page';
+import { expectDownload, expectHealthy, optionsOf, pick } from '../../../../src/utils/sanity';
+import { firstInt, rx, rxExact } from '../../../../src/utils/text';
+import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import type { PboPage } from '../../../../src/pages/pbo-page';
 
 /** Angka pada kartu berlabel `label` (paragraf/teks angka pertama setelah label). */
 async function cardNumber(pbo: PboPage, label: string): Promise<number> {
@@ -14,7 +14,7 @@ async function cardNumber(pbo: PboPage, label: string): Promise<number> {
 }
 
 // ==================================================================== Dashboard
-test.describe('Sanity PBO · Dashboard', () => {
+test.describe('Staging PBO · Dashboard', () => {
   test('PBO-004 Halaman Dashboard tampil normal', tc('High'), async ({ pbo }) => {
     await pbo.open('/dashboard');
     await expect(pbo.main.getByText(/Selamat (pagi|siang|sore|malam), Super/i).first()).toBeVisible({ timeout: 20_000 });
@@ -78,7 +78,7 @@ test.describe('Sanity PBO · Dashboard', () => {
 });
 
 // ==================================================================== Executive Summary
-test.describe('Sanity PBO · Executive Summary', () => {
+test.describe('Staging PBO · Executive Summary', () => {
   test('PBO-008 Halaman Executive Summary tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/executive-summary', 'Executive Summary');
     await pbo.expectTexts(

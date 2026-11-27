@@ -1,16 +1,16 @@
 /**
- * Sanity Optimark — Menu utama: Dashboard, Media Library, Brand Hub, AI Assistant (SAN-009 s/d SAN-026).
+ * Sanity STAGING Optimark — Menu utama: Dashboard, Media Library, Brand Hub, AI Assistant (SAN-009 s/d SAN-026).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - Optimark".
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { ROOT } from '../../../src/config/env';
-import { PERIODS, QUICK_ACCESS, type PeriodKey } from '../../../src/pages/dashboard-page';
-import { MEDIA_CATEGORIES } from '../../../src/pages/media-library-page';
-import { expectHealthy, trackConsoleErrors } from '../../../src/utils/sanity';
-import { rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
+import { ROOT } from '../../../../src/config/env';
+import { PERIODS, QUICK_ACCESS, type PeriodKey } from '../../../../src/pages/dashboard-page';
+import { MEDIA_CATEGORIES } from '../../../../src/pages/media-library-page';
+import { expectHealthy, trackConsoleErrors } from '../../../../src/utils/sanity';
+import { rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
 
 /** Kartu (elemen terdekat yang punya tombol) yang memuat teks `text`, mis. kartu media atau persona. */
 function cardOf(page: Page, text: string): Locator {
@@ -18,7 +18,7 @@ function cardOf(page: Page, text: string): Locator {
 }
 
 // ==================================================================== Dashboard
-test.describe('Sanity Optimark · Dashboard', () => {
+test.describe('Staging Optimark · Dashboard', () => {
   test('SAN-009 Halaman Dashboard tampil normal', tc('High'), async ({ dashboard }) => {
     const page = dashboard.page;
     const errors = trackConsoleErrors(page);
@@ -66,7 +66,7 @@ test.describe('Sanity Optimark · Dashboard', () => {
 });
 
 // ==================================================================== Media Library
-test.describe('Sanity Optimark · Media Library', () => {
+test.describe('Staging Optimark · Media Library', () => {
   test('SAN-013 Halaman Media Library tampil', tc('High'), async ({ mediaLibrary }) => {
     for (const name of MEDIA_CATEGORIES) {
       const tab = mediaLibrary.page.getByRole('tab', { name: rxExact(name) });
@@ -140,7 +140,7 @@ test.describe('Sanity Optimark · Media Library', () => {
 });
 
 // ==================================================================== Brand Hub
-test.describe('Sanity Optimark · Brand Hub', () => {
+test.describe('Staging Optimark · Brand Hub', () => {
   test('SAN-018 Overview Brand Hub', tc('High'), async ({ brandHub }) => {
     await expect(brandHub.tab('Overview')).toHaveAttribute('aria-selected', 'true');
     for (const card of ['Brand Profile', 'Visual Identity', 'Customer Persona', 'Guardrails', 'Content Themes']) {
@@ -229,7 +229,7 @@ test.describe('Sanity Optimark · Brand Hub', () => {
 });
 
 // ==================================================================== AI Assistant
-test.describe('Sanity Optimark · AI Assistant', () => {
+test.describe('Staging Optimark · AI Assistant', () => {
   test('SAN-023 Halaman AI Assistant tampil', tc('High'), async ({ assistant }) => {
     const page = assistant.page;
     await expect(page.getByRole('heading', { name: rx('What can I help you with today') })).toBeVisible();
@@ -272,6 +272,7 @@ test.describe('Sanity Optimark · AI Assistant', () => {
     await expect(page.getByRole('heading', { name: rx('What can I help you with today') })).toBeVisible();
     // Cari percakapan butuh riwayat (mis. dari SAN-024 "kedai kopi").
     const history = page.getByRole('main').getByRole('complementary');
+    await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {}); // tunggu riwayat termuat
     test.skip(await history.getByText(rx('No history yet')).isVisible(), 'Riwayat chat kosong (jalankan SAN-024 dulu, butuh token)');
     await assistant.historySearch.fill('kopi');
     await expect(history.getByText(rx('kopi')).first()).toBeVisible();

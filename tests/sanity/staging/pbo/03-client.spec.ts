@@ -1,15 +1,15 @@
 /**
- * Sanity PBO — Client: daftar, buat client, detail client (PBO-013 s/d PBO-028).
+ * Sanity STAGING PBO — Client: daftar, buat client, detail client (PBO-013 s/d PBO-028).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
  *
  * Test yang mengubah data (PBO-018, 021–026, 028) berjalan berurutan pada SATU client uji
  * "QA Sanity <timestamp>" yang dibuat PBO-018 dan dihapus lagi di PBO-028.
  */
 import fs from 'node:fs';
-import { expectDownload, expectHealthy, pick, requiredMessage } from '../../../src/utils/sanity';
-import { firstInt, rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
-import type { PboPage } from '../../../src/pages/pbo-page';
+import { expectDownload, expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
+import { firstInt, rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import type { PboPage } from '../../../../src/pages/pbo-page';
 
 const CLIENT_TABS = ['Ringkasan', 'Brand', 'Paket & Kuota', 'Tim & Akses', 'Konten', 'Konten AI', 'Pemakaian Token', 'Riwayat Audit'];
 
@@ -35,7 +35,7 @@ async function expectAudit(pbo: PboPage, text: string | RegExp): Promise<void> {
 }
 
 // ==================================================================== Daftar client
-test.describe('Sanity PBO · Daftar client', () => {
+test.describe('Staging PBO · Daftar client', () => {
   test('PBO-013 Halaman Client tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/client', 'Client');
     await pbo.expectTexts(
@@ -118,7 +118,7 @@ test.describe('Sanity PBO · Daftar client', () => {
 });
 
 // ==================================================================== Detail client (lihat saja)
-test.describe('Sanity PBO · Detail client', () => {
+test.describe('Staging PBO · Detail client', () => {
   test('PBO-019 Detail client: tab Ringkasan', tc('High'), async ({ pbo }) => {
     await openFirstClient(pbo);
     await expect(pbo.main.getByRole('button', { name: rx('Ubah data') })).toBeVisible();
@@ -157,7 +157,7 @@ test.describe('Sanity PBO · Detail client', () => {
 });
 
 // ==================================================================== Client uji (mengubah data, berurutan)
-test.describe.serial('Sanity PBO · Client uji (buat -> ubah -> hapus)', () => {
+test.describe.serial('Staging PBO · Client uji (buat -> ubah -> hapus)', () => {
   const id = stamp();
   const clientName = `QA Sanity ${id}`;
   const clientEmail = `qa.pbo.${id}@mailsac.com`;
@@ -282,6 +282,7 @@ test.describe.serial('Sanity PBO · Client uji (buat -> ubah -> hapus)', () => {
     await pbo.tab('Tim & Akses').click();
     const panel = pbo.page.getByRole('tabpanel').filter({ visible: true }).first();
     const revoke = panel.getByRole('button', { name: rx('Cabut sesi') }).first();
+    await pbo.page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {}); // tunggu daftar anggota termuat
     test.skip(!(await revoke.count()), 'Client uji belum punya anggota aktif (owner belum menerima undangan); uji manual pada client yang punya anggota.');
     await revoke.click();
     const confirm = pbo.page.getByRole('alertdialog').or(pbo.page.getByRole('dialog')).getByRole('button', { name: rx('Cabut', 'Ya', 'Konfirmasi') });

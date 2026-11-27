@@ -19,5 +19,7 @@ test-data/*
 # File uji kecil untuk test Upload Media Library (ikut di-commit)
 !test-data/sample-image.jpg
 !test-data/sample-video.mp4
-playwright-report-sanity/
-test-results-sanity/
+playwright-report-sanity-*/
+test-results-sanity-*/
+# Sesi & akun lingkungan prod
+.env.prod

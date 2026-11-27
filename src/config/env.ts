@@ -1,6 +1,11 @@
 /**
- * Pengaturan proyek: membaca file `.env` (URL staging, akun QA, timeout) dan menyediakannya
+ * Pengaturan proyek: membaca file env (URL, akun QA, timeout) dan menyediakannya
  * sebagai konstanta TypeScript. Semua file lain cukup `import { env } from '../config/env'`.
+ *
+ * Dua lingkungan, dipilih lewat variabel TEST_ENV (script npm sudah mengaturnya):
+ *   TEST_ENV=staging (default) -> file `.env`       (staging-app / staging-pbo)
+ *   TEST_ENV=prod              -> file `.env.prod`  (app.optimark.ai / pbo.optimark.ai)
+ * File prod dibaca SENDIRI (tanpa .env) supaya akun staging tidak pernah terpakai di prod.
  */
 import dotenv from 'dotenv';
 import path from 'node:path';
@@ -8,8 +13,29 @@ import path from 'node:path';
 /** Folder root proyek (dua level di atas src/config). */
 export const ROOT = path.resolve(__dirname, '..', '..');
 
-// Baca file .env supaya isinya bisa diambil lewat process.env
-dotenv.config({ path: path.join(ROOT, '.env') });
+/** Lingkungan yang didukung. */
+type TestEnv = 'staging' | 'prod';
+
+const rawEnv = (process.env.TEST_ENV ?? 'staging').toLowerCase();
+if (rawEnv !== 'staging' && rawEnv !== 'prod') {
+  throw new Error(`TEST_ENV='${process.env.TEST_ENV}' tidak dikenal. Pakai 'staging' atau 'prod'.`);
+}
+/** Lingkungan run ini. */
+export const TEST_ENV: TestEnv = rawEnv;
+
+/** File env per lingkungan. */
+const ENV_FILE = path.join(ROOT, TEST_ENV === 'prod' ? '.env.prod' : '.env');
+/** Nama file env saja ('.env' / '.env.prod'), untuk pesan skip. */
+export const ENV_FILE_NAME = path.basename(ENV_FILE);
+
+/** Alamat bawaan kalau URL di file env kosong. */
+const DEFAULT_URLS: Record<TestEnv, { app: string; pbo: string }> = {
+  staging: { app: 'https://staging-app.optimark.ai', pbo: 'https://staging-pbo.optimark.ai' },
+  prod: { app: 'https://app.optimark.ai', pbo: 'https://pbo.optimark.ai' },
+};
+
+// Baca file env supaya isinya bisa diambil lewat process.env
+dotenv.config({ path: ENV_FILE, quiet: true });
 
 /** Ambil angka dari .env; pakai `fallback` kalau kosong atau bukan angka. */
 function num(name: string, fallback: number): number {
@@ -18,10 +44,12 @@ function num(name: string, fallback: number): number {
 }
 
 export const env = {
-  /** Alamat staging tanpa garis miring di belakang. */
-  baseUrl: (process.env.BASE_URL ?? 'https://staging-app.optimark.ai').replace(/\/+$/, ''),
+  /** Lingkungan run ini ('staging' | 'prod'). */
+  name: TEST_ENV,
+  /** Alamat aplikasi Optimark tanpa garis miring di belakang. */
+  baseUrl: (process.env.BASE_URL || DEFAULT_URLS[TEST_ENV].app).replace(/\/+$/, ''),
   /** Alamat PBO / Back Office (sanity test PBO) tanpa garis miring di belakang. */
-  pboUrl: (process.env.PBO_URL ?? 'https://staging-pbo.optimark.ai').replace(/\/+$/, ''),
+  pboUrl: (process.env.PBO_URL || DEFAULT_URLS[TEST_ENV].pbo).replace(/\/+$/, ''),
   /** false (default) = browser TAMPIL; true = berjalan tanpa tampilan. */
   headless: (process.env.HEADLESS ?? 'false').toLowerCase() === 'true',
   /** Jeda tiap aksi (ms). 1000 = 1 detik supaya jalannya test mudah diikuti. */
@@ -32,8 +60,18 @@ export const env = {
   generateTimeoutMs: num('GENERATE_TIMEOUT_MS', 240_000),
 };
 
-/** Folder penyimpan sesi login supaya tiap akun hanya login sekali (berisi cookies). */
-export const AUTH_DIR = path.join(ROOT, 'auth');
+/**
+ * Folder penyimpan sesi login supaya tiap akun hanya login sekali (berisi cookies).
+ * Staging tetap di auth/ (dipakai juga test E2E), prod terpisah di auth/prod/ supaya sesi tidak tercampur.
+ */
+export const AUTH_DIR = TEST_ENV === 'prod' ? path.join(ROOT, 'auth', 'prod') : path.join(ROOT, 'auth');
+
+/** Hentikan config yang hanya boleh untuk staging (E2E / cek UI) kalau TEST_ENV=prod. */
+export function assertStaging(configName: string): void {
+  if (TEST_ENV === 'prod') {
+    throw new Error(`${configName} hanya untuk staging. Di prod hanya sanity test: npm run test:sanity:prod`);
+  }
+}
 
 /** Peran akun yang dikenal test. */
 export type Role = 'default' | 'userB' | 'newUser';

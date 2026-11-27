@@ -1,18 +1,18 @@
 /**
- * Sanity Optimark — Growth: SEO, Content Composer, Campaign, My Website, Billing (SAN-045 s/d SAN-067).
+ * Sanity STAGING Optimark — Growth: SEO, Content Composer, Campaign, My Website, Billing (SAN-045 s/d SAN-067).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - Optimark".
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { ROOT, env } from '../../../src/config/env';
-import { MyWebsitePage } from '../../../src/pages/my-website-page';
-import { SEO_TABS } from '../../../src/pages/seo-page';
-import { STATUS_TABS, TAB_DRAFT } from '../../../src/pages/content-composer-page';
-import type { PboPage } from '../../../src/pages/pbo-page';
-import { columnValues, expectFieldRequired, expectHealthy, numberPattern, pick } from '../../../src/utils/sanity';
-import { rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
+import { ROOT, env } from '../../../../src/config/env';
+import { MyWebsitePage } from '../../../../src/pages/my-website-page';
+import { SEO_TABS } from '../../../../src/pages/seo-page';
+import { STATUS_TABS, TAB_DRAFT } from '../../../../src/pages/content-composer-page';
+import type { PboPage } from '../../../../src/pages/pbo-page';
+import { columnValues, expectFieldRequired, expectHealthy, numberPattern, pick } from '../../../../src/utils/sanity';
+import { rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
 
 const sampleImage = () => ({
   name: 'sample.jpg',
@@ -38,7 +38,7 @@ const caption = (page: Page) => page.getByPlaceholder(rx('Say something')).or(pa
 const finishLater = (page: Page) => page.getByRole('button', { name: rx('Finish Later', 'Selesaikan Nanti') });
 
 // ==================================================================== SEO
-test.describe('Sanity Optimark · SEO', () => {
+test.describe('Staging Optimark · SEO', () => {
   test('SAN-045 Halaman SEO tampil & pindah tab', tc('High', { bug: 'Tab Site Audit crash: Application error (TypeError w.map is not a function)' }), async ({ seo }) => {
     await expect(seo.page.getByRole('heading', { name: rx('Growth Intel') })).toBeVisible();
     // Site Audit dicek paling akhir supaya tab lain tetap teruji walau Site Audit crash.
@@ -78,7 +78,7 @@ test.describe('Sanity Optimark · SEO', () => {
 });
 
 // ==================================================================== Content Composer
-test.describe('Sanity Optimark · Content Composer', () => {
+test.describe('Staging Optimark · Content Composer', () => {
   test('SAN-048 Halaman Content Composer tampil', tc('High'), async ({ composer }) => {
     const page = composer.page;
     await composer.viewTab('List').click();
@@ -190,7 +190,7 @@ test.describe('Sanity Optimark · Content Composer', () => {
 });
 
 // ==================================================================== Campaign
-test.describe('Sanity Optimark · Campaign', () => {
+test.describe('Staging Optimark · Campaign', () => {
   const name = `QA Sanity ${stamp()}`;
 
   test('SAN-055 Create campaign', tc('High', { destructive: true }), async ({ campaign }) => {
@@ -234,9 +234,10 @@ test.describe('Sanity Optimark · Campaign', () => {
 });
 
 // ==================================================================== My Website
-test.describe('Sanity Optimark · My Website', () => {
+test.describe('Staging Optimark · My Website', () => {
   const description = (page: Page) => page.getByPlaceholder(rx('Example: a home bakery'));
-  const generate = (page: Page) => page.getByRole('button', { name: rx('Generate website') });
+  // Label tombol: "Generate website" (sheet) atau "Generate (60 tokens)" (UI terbaru).
+  const generate = (page: Page) => page.getByRole('button', { name: /Generate website|^Generate \(\d+ tokens?\)/i });
 
   test('SAN-058 Halaman My Website tampil', tc('High'), async ({ dashboard }) => {
     const page = dashboard.page;
@@ -324,7 +325,7 @@ async function activePboValues(pbo: PboPage, path: string, column: string): Prom
   return values.filter((_, i) => /aktif/i.test(statuses[i]) && !/nonaktif/i.test(statuses[i]));
 }
 
-test.describe('Sanity Optimark · Billing', () => {
+test.describe('Staging Optimark · Billing', () => {
   test('SAN-064 Halaman Billing tampil', tc('High'), async ({ billing }) => {
     const page = billing.page;
     await expect(page.getByRole('heading', { name: 'Billing' }).first()).toBeVisible();

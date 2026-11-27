@@ -1,6 +1,8 @@
 # Optimark E2E — Playwright + TypeScript
 
 Test otomatis untuk aplikasi Optimark, dijalankan di **staging** (`https://staging-app.optimark.ai`).
+Khusus **sanity test** ada dua lingkungan, staging dan **prod** (`https://app.optimark.ai`): lihat
+[tests/sanity/README.md](tests/sanity/README.md).
 Setiap test punya ID unik di judulnya (mis. `DASH-10`, `ASST-02`) supaya mudah dicari dan dicocokkan
 dengan Google Sheet (lihat [docs/test-id-mapping.csv](docs/test-id-mapping.csv) untuk ID lama → baru).
 
@@ -11,7 +13,8 @@ Butuh **Node.js 20 atau lebih baru**.
 ```bash
 npm install                      # pasang semua paket
                                  # browser test = Google Chrome (pasang Chrome biasa; atau: npx playwright install chrome)
-copy .env.example .env           # lalu isi USER_EMAIL / USER_PASSWORD (file .env tidak di-commit)
+copy .env.example .env           # STAGING: isi USER_EMAIL / USER_PASSWORD (file .env tidak di-commit)
+copy .env.prod.example .env.prod # PROD (khusus sanity test prod): isi akun prod
 ```
 
 ## 2. Menjalankan test
@@ -32,6 +35,10 @@ npx playwright test tests/e2e/auth/login.spec.ts           # satu file
 npx playwright test -g "DASH-10"                     # satu test berdasarkan ID di judul
 npx playwright test -g "LOGIN"                       # semua test yang judulnya memuat teks itu (satu fitur)
 npx playwright test --ui                             # mode UI interaktif (enak untuk debugging)
+
+# Sanity test before/after deploy (Optimark + PBO), detail di tests/sanity/README.md
+npm run test:sanity:staging           # staging
+npm run test:sanity:prod              # prod (hanya test aman)
 ```
 
 Test dijalankan **satu per satu** (bukan paralel) karena akun QA dipakai bersama dan server staging
@@ -45,7 +52,7 @@ default; pakai perintah `test:tokens` / `test:destructive` kalau memang ingin me
 | `tests/e2e/<menu>/*.spec.ts` | Test, satu folder per menu (`dashboard`, `auth`, `seo`, ...) |
 | `tests/ui-checking/` | Cek UI per fitur vs desain: **Brand Hub** (`brand-hub.spec.ts`, BHCK), **Image Generator** (`image-generator.spec.ts`, IGCK), **Media Library** (MLCK), **Auth** (AUCK), termasuk tablet/HP. Lihat [tests/ui-checking/README.md](tests/ui-checking/README.md) |
 | `tests/ui-compare/` | Data desain bersama (`design-spec.ts`) dan helper (`ui-helpers.ts`, `responsive-helpers.ts`). Kedua folder UI memakai config sendiri `playwright.ui.config.ts` (`npm run test:ui`, laporan `npm run report:ui`) |
-| `tests/sanity/` | **Sanity test** before/after deploy dari Google Sheet: `optimark/` (SAN-001…074) dan `pbo/` (PBO-001…069, staging-pbo). Config `playwright.sanity.config.ts`, jalankan `npm run test:sanity` / `test:sanity:optimark` / `test:sanity:pbo`. Lihat [tests/sanity/README.md](tests/sanity/README.md) |
+| `tests/sanity/` | **Sanity test** before/after deploy dari Google Sheet, **2 lingkungan**: `staging/` (staging-app & staging-pbo, file `.env`) dan `prod/` (app.optimark.ai & pbo.optimark.ai, file `.env.prod`), masing-masing berisi `optimark/` dan `pbo/`. Jalankan `npm run test:sanity:staging` / `npm run test:sanity:prod`. Lihat [tests/sanity/README.md](tests/sanity/README.md) |
 | `src/pages/` | **Page object**: semua locator dan langkah per halaman (`dashboard-page.ts`, ...), dasar bersama di `base-page.ts` dan `generator-page.ts` |
 | `src/fixtures/` | **Fixture**: `sessions.ts` (browser + login), `pages.ts` (halaman siap pakai), `account-state.ts` (skip sesuai kondisi akun), `auth.ts` (Mailsac + akun dummy), `index.ts` (pintu masuk) |
 | `src/utils/` | `text.ts` (pencarian teks dua bahasa), `case-info.ts` (`meta()` untuk skip/bug/token), `mailsac.ts`, `new-account.ts`, `sample-files.ts` |
@@ -111,7 +118,9 @@ Akun QA bisa berubah (saldo habis, belum ada konten). Tambahkan fixture ini di p
 
 | Variabel | Dipakai untuk |
 |---|---|
-| `BASE_URL` | Alamat staging |
+| `TEST_ENV` | `staging` (default, baca `.env`) atau `prod` (baca `.env.prod`, khusus sanity test). Sudah diatur oleh script `test:sanity:*` |
+| `BASE_URL` | Alamat aplikasi Optimark (staging di `.env`, prod di `.env.prod`) |
+| `PBO_URL` / `PBO_EMAIL` / `PBO_PASSWORD` | Alamat & akun PBO untuk sanity test PBO |
 | `USER_EMAIL` / `USER_PASSWORD` | Akun QA utama (wajib) |
 | `USER_B_EMAIL/PASSWORD` | Akun kedua, untuk test isolasi data (opsional) |
 | `NEW_USER_EMAIL/PASSWORD` | Akun yang BELUM onboarding, untuk seluruh test onboarding (di-skip tanpa ini) |

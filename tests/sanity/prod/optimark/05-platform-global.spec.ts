@@ -1,13 +1,14 @@
 /**
- * Sanity Optimark — Platform (Connect Facebook/Instagram/TikTok) & Komponen global (SAN-068 s/d SAN-074).
+ * Sanity PROD Optimark — Platform (Connect Facebook/Instagram/TikTok) & Komponen global (SAN-068 s/d SAN-074).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - Optimark".
+ *
+ * Salinan dari tests/sanity/staging, hanya test AMAN (tanpa @destructive / @tokens).
+ * Tidak dijalankan di prod (mengubah data / memakai token): SAN-074.
  */
 import type { Page } from '@playwright/test';
-import { ArticleGeneratorPage } from '../../../src/pages/article-generator-page';
-import { BillingPage } from '../../../src/pages/billing-page';
-import { expectHealthy } from '../../../src/utils/sanity';
-import { firstInt, rx } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
+import { expectHealthy } from '../../../../src/utils/sanity';
+import { rx } from '../../../../src/utils/text';
+import { expect, tc, test } from '../../../../src/fixtures/sanity';
 
 /** Menu sidebar Optimark -> URL (sesuai SAN-071). */
 const SIDEBAR: [string, string][] = [
@@ -38,7 +39,7 @@ async function expectOAuthPopup(page: Page, host: RegExp): Promise<void> {
 }
 
 // ==================================================================== Platform
-test.describe('Sanity Optimark · Platform', () => {
+test.describe('Prod Optimark · Platform', () => {
   test('SAN-068 Connect Facebook', tc('High'), async ({ dashboard }) => {
     const page = dashboard.page;
     await dashboard.openMenu('Connect Facebook');
@@ -74,12 +75,15 @@ test.describe('Sanity Optimark · Platform', () => {
 });
 
 // ==================================================================== Komponen global
-test.describe('Sanity Optimark · Komponen global', () => {
+test.describe('Prod Optimark · Komponen global', () => {
   test('SAN-071 Navigasi sidebar', tc('High'), async ({ dashboard }) => {
     const page = dashboard.page;
     for (const [name, url] of SIDEBAR) {
-      await dashboard.openMenu(name);
-      await expect(page, `Menu '${name}'`).toHaveURL(new RegExp(`${url}(\\?|/|$)`));
+      // Klik diulang kalau halaman sebelumnya belum siap saat klik pertama (URL tidak berubah).
+      await expect(async () => {
+        await dashboard.openMenu(name);
+        await expect(page).toHaveURL(new RegExp(`${url}(\\?|/|$)`), { timeout: 5_000 });
+      }, `Menu '${name}'`).toPass({ timeout: 30_000 });
       await expectHealthy(page);
     }
     // TikTok: labelnya "Connect TikTok" atau "TikTok Connected".
@@ -149,19 +153,5 @@ test.describe('Sanity Optimark · Komponen global', () => {
     await open();
     await menu().getByRole('combobox').selectOption({ index: 0 });
     await expect(page.getByRole('heading', { name: 'Dashboard Overview', level: 1 })).toBeVisible();
-  });
-
-  test('SAN-074 Saldo token sinkron setelah generate', tc('High', { tokens: true }), async ({ app, funded }) => {
-    void funded;
-    const article = await new ArticleGeneratorPage(app).open();
-    const before = await article.tokenBalance();
-    await article.generateArticle(`Tips merawat kucing di apartemen ${stamp()}`);
-    await app.reload();
-    const sidebar = await article.tokenBalance();
-    expect(sidebar, 'Saldo harus berkurang sesuai biaya (5)').toBe(before - 5);
-    const billing = await new BillingPage(app).open();
-    const billingText = await billing.page.getByRole('main').innerText();
-    const numbers = (billingText.match(/\d[\d.,]*/g) ?? []).map((n) => firstInt(n));
-    expect(numbers, `Saldo ${sidebar} harus sama di halaman Billing`).toContain(sidebar);
   });
 });

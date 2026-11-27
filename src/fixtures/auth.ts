@@ -4,7 +4,7 @@
  * Termasuk akses ke inbox Mailsac (untuk membaca email verifikasi dan reset password)
  * dan satu akun dummy yang dibagi ke banyak test (lihat src/utils/new-account.ts).
  */
-import { credentials } from '../config/env';
+import { credentials, ENV_FILE_NAME } from '../config/env';
 import { ForgotPasswordPage, ResetPasswordPage } from '../pages/forgot-password-page';
 import { RegisterPage } from '../pages/register-page';
 import { Mailsac, type DummyUser } from '../utils/mailsac';
@@ -32,7 +32,7 @@ export interface AuthFixtures {
 export const authTest = accountTest.extend<AuthFixtures>({
   account: async ({}, use, testInfo) => {
     const account = credentials('default');
-    testInfo.skip(!(account.email && account.password), 'USER_EMAIL / USER_PASSWORD belum diisi di .env');
+    testInfo.skip(!(account.email && account.password), `USER_EMAIL / USER_PASSWORD belum diisi di ${ENV_FILE_NAME}`);
     await use(account);
   },
 

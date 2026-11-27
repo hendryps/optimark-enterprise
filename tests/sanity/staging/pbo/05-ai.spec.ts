@@ -1,17 +1,17 @@
 /**
- * Sanity PBO — AI Providers, AI Models, AI Templates (PBO-054 s/d PBO-067).
+ * Sanity STAGING PBO — AI Providers, AI Models, AI Templates (PBO-054 s/d PBO-067).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
  *
  * Data uji (provider, model, template) dibuat berurutan dan diberi nama "QA ... <timestamp>".
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from '../../../src/config/env';
-import { ImageGeneratorPage } from '../../../src/pages/image-generator-page';
-import { expectHealthy, pick, requiredMessage } from '../../../src/utils/sanity';
-import { rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
-import type { PboPage } from '../../../src/pages/pbo-page';
+import { ROOT } from '../../../../src/config/env';
+import { ImageGeneratorPage } from '../../../../src/pages/image-generator-page';
+import { expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
+import { rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import type { PboPage } from '../../../../src/pages/pbo-page';
 
 const id = stamp();
 const providerName = `QA Provider ${id}`;
@@ -25,7 +25,7 @@ async function confirm(pbo: PboPage, ...names: string[]): Promise<void> {
 }
 
 // ==================================================================== AI Providers
-test.describe('Sanity PBO · AI Providers', () => {
+test.describe('Staging PBO · AI Providers', () => {
   test('PBO-054 Halaman AI Providers tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/ai-providers', 'AI Providers');
     await pbo.expectColumns('NO', 'PROVIDER', 'TIPE', 'STATUS', 'DIUBAH');
@@ -82,7 +82,7 @@ test.describe('Sanity PBO · AI Providers', () => {
 });
 
 // ==================================================================== AI Models
-test.describe('Sanity PBO · AI Models', () => {
+test.describe('Staging PBO · AI Models', () => {
   test('PBO-058 Halaman AI Models tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/ai-models', 'AI Models');
     await expect(pbo.page.getByText(/Showing \d+\s*-\s*\d+ of \d+ entries/i).first()).toBeVisible();
@@ -169,7 +169,7 @@ test.describe('Sanity PBO · AI Models', () => {
 });
 
 // ==================================================================== AI Templates
-test.describe('Sanity PBO · AI Templates', () => {
+test.describe('Staging PBO · AI Templates', () => {
   test('PBO-064 Halaman AI Templates tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/ai-templates', 'AI Templates');
     for (const tab of ['Image', 'Video']) {

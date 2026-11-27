@@ -1,19 +1,19 @@
 /**
- * Helper khusus SANITY TEST (tests/sanity/optimark dan tests/sanity/pbo).
+ * Helper khusus SANITY TEST (tests/sanity/staging/* dan tests/sanity/prod/*).
  *
  * Test case sanity ditarik dari Google Sheet "Sanity Test — Optimark & PBO" (tab "Sanity Test - Optimark"
  * ID SAN-xxx, tab "Sanity Test - PBO" ID PBO-xxx). ID dan judul test sama dengan kolom ID + Test Scenario
  * di sheet, prioritas sheet (High/Medium/Low) menjadi tag `@high` / `@medium` / `@low`:
  *
  *   test('SAN-001 Login dengan email & password valid', tc('High'), async ({ anon }) => { ... });
- *   npm run test:sanity -- --grep @high        -> hanya test prioritas High
+ *   npm run test:sanity:prod -- --grep @high   -> hanya test prioritas High
  */
 import { expect, type Download, type Locator, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import { meta, type CaseDetails, type CaseOptions } from './case-info';
 import { escapeRegex, rx } from './text';
 
-export type Priority = 'High' | 'Medium' | 'Low';
+type Priority = 'High' | 'Medium' | 'Low';
 
 /** Detail test sanity: prioritas sheet sebagai tag + opsi `meta()` biasa (skip, bug, tokens, destructive). */
 export function tc(priority: Priority, options: CaseOptions = {}): CaseDetails {
@@ -54,7 +54,7 @@ export function trackConsoleErrors(page: Page): string[] {
 }
 
 /** Item menu / opsi dropdown yang tampil (option, menuitem, menuitemradio, menuitemcheckbox). */
-export function menuOption(page: Page, name: string | RegExp): Locator {
+function menuOption(page: Page, name: string | RegExp): Locator {
   const n = typeof name === 'string' ? rx(name) : name;
   return page
     .getByRole('option', { name: n })

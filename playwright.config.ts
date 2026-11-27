@@ -8,7 +8,10 @@
  *   npm run test:all         -> semuanya
  */
 import { defineConfig } from '@playwright/test';
-import { env } from './src/config/env';
+import { assertStaging, env } from './src/config/env';
+
+// Test E2E / cek UI membuat & menghapus data, jadi tidak boleh diarahkan ke prod.
+assertStaging('playwright.config.ts (E2E)');
 
 /** INCLUDE=tokens | destructive | all menentukan test "berat" mana yang ikut dijalankan. */
 const include = (process.env.INCLUDE ?? '').toLowerCase();

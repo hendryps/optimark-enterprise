@@ -14,7 +14,7 @@
  */
 import { test as base, type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import fs from 'node:fs';
-import { AUTH_DIR, authFile, credentials, env, type Role } from '../config/env';
+import { AUTH_DIR, authFile, credentials, env, ENV_FILE_NAME, type Role } from '../config/env';
 import { AuthPage } from '../pages/auth-page';
 
 /**
@@ -98,7 +98,7 @@ let sessionCounter = 0;
  */
 export async function loginState(browser: Browser, role: Role, testInfo: TestInfo): Promise<string> {
   const { email, password } = credentials(role);
-  if (!email || !password) testInfo.skip(true, `Kredensial akun '${role}' belum diisi di .env`);
+  if (!email || !password) testInfo.skip(true, `Kredensial akun '${role}' belum diisi di ${ENV_FILE_NAME}`);
 
   const file = authFile(role);
   const fresh = fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < STATE_MAX_AGE_MS;

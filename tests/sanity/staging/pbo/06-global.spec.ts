@@ -1,13 +1,13 @@
 /**
- * Sanity PBO — Komponen global: Sidebar & menu profil (PBO-068 s/d PBO-069).
+ * Sanity STAGING PBO — Komponen global: Sidebar & menu profil (PBO-068 s/d PBO-069).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
  */
-import { PBO_SIDEBAR } from '../../../src/pages/pbo-page';
-import { expectHealthy } from '../../../src/utils/sanity';
-import { escapeRegex, rx } from '../../../src/utils/text';
-import { expect, tc, test } from '../../../src/fixtures/sanity';
+import { PBO_SIDEBAR } from '../../../../src/pages/pbo-page';
+import { expectHealthy } from '../../../../src/utils/sanity';
+import { escapeRegex, rx } from '../../../../src/utils/text';
+import { expect, tc, test } from '../../../../src/fixtures/sanity';
 
-test.describe('Sanity PBO · Komponen global', () => {
+test.describe('Staging PBO · Komponen global', () => {
   test('PBO-068 Navigasi sidebar', tc('High'), async ({ pbo }) => {
     const page = pbo.page;
     await pbo.open('/dashboard');

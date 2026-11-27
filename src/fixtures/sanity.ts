@@ -1,7 +1,7 @@
 /**
  * Fixture SANITY TEST: semua fixture biasa (app, anon, dashboard, mailbox, ...) + fixture PBO.
  *
- *   import { expect, test, tc } from '../../../src/fixtures/sanity';
+ *   import { expect, tc, test } from '../../../../src/fixtures/sanity';   // dari tests/sanity/<env>/<app>/
  *
  *   test('PBO-004 Halaman Dashboard tampil normal', tc('High'), async ({ pbo }) => { ... });
  *
@@ -15,15 +15,15 @@
 import type { Browser, TestInfo } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AUTH_DIR, env, pboCredentials } from '../config/env';
+import { AUTH_DIR, env, ENV_FILE_NAME, pboCredentials } from '../config/env';
 import { PboPage, pboSsoLogin } from '../pages/pbo-page';
 import { openSession } from './sessions';
-import { expect, meta, test as base } from './index';
+import { expect, test as base } from './index';
 
 /** Sesi SSO dianggap segar 10 menit (sama dengan sesi Optimark). */
 const STATE_MAX_AGE_MS = 10 * 60_000;
 
-/** Login PBO sekali, simpan sesinya ke auth/pbo.json (atau auth/pbo-b.json untuk staf kedua). */
+/** Login PBO sekali, simpan sesinya ke <AUTH_DIR>/pbo.json (pbo-b.json untuk staf kedua). Staging: auth/, prod: auth/prod/. */
 async function pboState(browser: Browser, second: boolean): Promise<string | null> {
   const { email, password } = pboCredentials(second);
   if (!email || !password) return null;
@@ -47,11 +47,11 @@ async function pboState(browser: Browser, second: boolean): Promise<string | nul
 async function requiredState(browser: Browser, second: boolean, testInfo: TestInfo): Promise<string> {
   const file = await pboState(browser, second);
   const vars = second ? 'PBO_B_EMAIL / PBO_B_PASSWORD' : 'PBO_EMAIL / PBO_PASSWORD';
-  testInfo.skip(!file, `Akun PBO belum diisi di .env (${vars})`);
+  testInfo.skip(!file, `Akun PBO belum diisi di ${ENV_FILE_NAME} (${vars})`);
   return file as string;
 }
 
-export interface SanityFixtures {
+interface SanityFixtures {
   pbo: PboPage;
   pboAnon: PboPage;
   pboSecond: PboPage;
@@ -83,5 +83,5 @@ export const test = base.extend<SanityFixtures>({
   },
 });
 
-export { expect, meta };
+export { expect };
 export { tc, stamp } from '../utils/sanity';

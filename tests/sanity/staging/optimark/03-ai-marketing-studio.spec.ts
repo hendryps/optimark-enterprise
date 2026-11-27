@@ -1,13 +1,13 @@
 /**
- * Sanity Optimark — AI Marketing Studio: All Tools, Image / Video / Article Generator (SAN-027 s/d SAN-044).
+ * Sanity STAGING Optimark — AI Marketing Studio: All Tools, Image / Video / Article Generator (SAN-027 s/d SAN-044).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - Optimark".
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, env } from '../../../src/config/env';
-import { expectHealthy } from '../../../src/utils/sanity';
-import { rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
+import { ROOT, env } from '../../../../src/config/env';
+import { expectHealthy } from '../../../../src/utils/sanity';
+import { rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
 
 const sampleImage = () => ({
   name: 'sample.jpg',
@@ -16,7 +16,7 @@ const sampleImage = () => ({
 });
 
 // ==================================================================== All Tools
-test.describe('Sanity Optimark · All Tools', () => {
+test.describe('Staging Optimark · All Tools', () => {
   test('SAN-027 Halaman All Tools', tc('Medium'), async ({ dashboard }) => {
     const page = dashboard.page;
     await dashboard.openMenu('All Tools');
@@ -33,12 +33,14 @@ test.describe('Sanity Optimark · All Tools', () => {
 });
 
 // ==================================================================== Image Generator
-test.describe('Sanity Optimark · Image Generator', () => {
+test.describe('Staging Optimark · Image Generator', () => {
   test('SAN-028 Halaman Image Generator tampil', tc('High'), async ({ imageGen }) => {
     const page = imageGen.page;
     await expect(imageGen.tab('Templates')).toBeVisible();
     await expect(imageGen.tab('History')).toBeVisible();
-    for (const c of ['All', 'Product Photography', 'Ad Creative', 'Reference Adaptation', 'Brand Campaign', 'Portrait']) {
+    // Kategori mengikuti UI terbaru (deploy 27 Nov 2026). Sheet masih menulis: Ad Creative, Reference Adaptation,
+    // Brand Campaign, Portrait — kategori itu sudah tidak ada di aplikasi.
+    for (const c of ['All', 'Promo Poster', 'Instagram Feed', 'Instagram Story', 'Ad Banner', 'Product Photography']) {
       await expect(imageGen.category(c).first(), `Kategori '${c}'`).toBeVisible();
     }
     await expect(imageGen.prompt).toBeVisible();
@@ -98,7 +100,7 @@ test.describe('Sanity Optimark · Image Generator', () => {
 });
 
 // ==================================================================== Video Generator
-test.describe('Sanity Optimark · Video Generator', () => {
+test.describe('Staging Optimark · Video Generator', () => {
   test('SAN-033 Halaman Video Generator tampil', tc('High'), async ({ videoGen }) => {
     const page = videoGen.page;
     await expect(videoGen.tab('Templates')).toBeVisible();
@@ -145,7 +147,7 @@ test.describe('Sanity Optimark · Video Generator', () => {
 });
 
 // ==================================================================== Article Generator
-test.describe('Sanity Optimark · Article Generator', () => {
+test.describe('Staging Optimark · Article Generator', () => {
   test('SAN-037 Isi Brief & Create Outline', tc('High'), async ({ articleGen }) => {
     const before = await articleGen.balance();
     await articleGen.createOutline({ topic: 'Tips merawat tanaman hias indoor', primaryKeyword: 'tanaman hias indoor' });

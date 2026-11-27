@@ -1,20 +1,22 @@
 /**
- * Sanity PBO — Auth (PBO-001 s/d PBO-003). Login PBO memakai SSO sso.usahakreatif.co.id
- * dengan akun PBO_EMAIL / PBO_PASSWORD di .env.
+ * Sanity PROD PBO — Auth (PBO-001 s/d PBO-003). Login PBO memakai SSO sso.usahakreatif.co.id
+ * dengan akun PBO_EMAIL / PBO_PASSWORD di .env.prod.
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
+ *
+ * Salinan dari tests/sanity/staging, hanya test AMAN (tanpa @destructive / @tokens).
  */
-import { pboCredentials } from '../../../src/config/env';
-import { pboSsoLogin } from '../../../src/pages/pbo-page';
-import { rx } from '../../../src/utils/text';
-import { expect, tc, test } from '../../../src/fixtures/sanity';
+import { ENV_FILE_NAME, pboCredentials } from '../../../../src/config/env';
+import { pboSsoLogin } from '../../../../src/pages/pbo-page';
+import { rx } from '../../../../src/utils/text';
+import { expect, tc, test } from '../../../../src/fixtures/sanity';
 
 const account = () => {
   const creds = pboCredentials();
-  test.skip(!creds.email || !creds.password, 'PBO_EMAIL / PBO_PASSWORD belum diisi di .env');
+  test.skip(!creds.email || !creds.password, `PBO_EMAIL / PBO_PASSWORD belum diisi di ${ENV_FILE_NAME}`);
   return creds;
 };
 
-test.describe('Sanity PBO · Auth', () => {
+test.describe('Prod PBO · Auth', () => {
   test('PBO-001 Login dengan SSO organisasi', tc('High'), async ({ pboAnon }) => {
     const { email, password } = account();
     const page = pboAnon.page;

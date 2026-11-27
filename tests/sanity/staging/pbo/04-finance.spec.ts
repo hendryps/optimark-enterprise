@@ -1,5 +1,5 @@
 /**
- * Sanity PBO — Finance: Transactions, Billing, Billing Logs, Subscription Tiers, Token Packs, Refund,
+ * Sanity STAGING PBO — Finance: Transactions, Billing, Billing Logs, Subscription Tiers, Token Packs, Refund,
  * Financial Audit (PBO-029 s/d PBO-053).
  * Sumber: Google Sheet "Sanity Test — Optimark & PBO", tab "Sanity Test - PBO".
  *
@@ -7,12 +7,12 @@
  * (paket uji / paket token uji / refund uji). Pengaturan global (cutoff, diskon, batas pembelian)
  * selalu dikembalikan ke nilai awal.
  */
-import { BillingPage } from '../../../src/pages/billing-page';
-import { pboCredentials } from '../../../src/config/env';
-import { expectHealthy, pick, requiredMessage } from '../../../src/utils/sanity';
-import { firstInt, rx, rxExact } from '../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../src/fixtures/sanity';
-import type { PboPage } from '../../../src/pages/pbo-page';
+import { BillingPage } from '../../../../src/pages/billing-page';
+import { pboCredentials } from '../../../../src/config/env';
+import { expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
+import { firstInt, rx, rxExact } from '../../../../src/utils/text';
+import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import type { PboPage } from '../../../../src/pages/pbo-page';
 
 /** Pilih opsi dropdown filter lalu pastikan tabel/empty state & teks paginasi tetap tampil tanpa error. */
 async function filterAndCheck(pbo: PboPage, current: string, option: string | RegExp): Promise<void> {
@@ -27,6 +27,7 @@ async function rowsPerPage(pbo: PboPage, values: string[]): Promise<void> {
     .getByText(rx('Baris per halaman'))
     .first()
     .locator('xpath=following::*[self::select or @role="combobox"][1]');
+  await pbo.waitForData();
   test.skip(!(await trigger.count()), 'Kontrol "Baris per halaman" tidak tampil (data kosong)');
   for (const value of values) {
     await pick(pbo.page, trigger, rxExact(value));
@@ -38,7 +39,7 @@ async function rowsPerPage(pbo: PboPage, values: string[]): Promise<void> {
 const pageField = (pbo: PboPage, label: string) => pbo.main.getByLabel(rx(label)).or(pbo.main.getByPlaceholder(rx(label))).first();
 
 // ==================================================================== Transactions
-test.describe('Sanity PBO · Transactions', () => {
+test.describe('Staging PBO · Transactions', () => {
   test('PBO-029 Halaman Transactions tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/transactions', 'Daftar Transaksi');
     await pbo.expectTexts('Menunggu bayar', 'Lunas', 'Plan submitted', 'Aktif', 'Terjadwal', 'Gagal', 'Kedaluwarsa');
@@ -61,8 +62,8 @@ test.describe('Sanity PBO · Transactions', () => {
 
   test('PBO-031 Detail transaksi', tc('Medium'), async ({ pbo }) => {
     await pbo.open('/finance/transactions', 'Daftar Transaksi');
+    test.skip(!(await pbo.hasRows()), 'Belum ada transaksi');
     const row = pbo.rows.first();
-    test.skip(!(await row.count()), 'Belum ada transaksi');
     const cells = (await row.getByRole('cell').allInnerTexts()).map((c) => c.trim()).filter(Boolean);
     const invoice = cells.find((c) => /INV|#|\d{4,}/.test(c)) ?? cells[1];
     await pbo.rowAction(row, 'Detail').catch(() => row.getByText(invoice).first().click());
@@ -78,7 +79,7 @@ test.describe('Sanity PBO · Transactions', () => {
     await pbo.filter('Semua status', /Lunas|Aktif/);
     const row = pbo.rows.filter({ has: pbo.page.getByRole('button', { name: rx('Ajukan refund') }) }).first();
     const anyRow = pbo.rows.first();
-    test.skip(!(await anyRow.count()), 'Belum ada transaksi berbayar');
+    test.skip(!(await pbo.hasRows()), 'Belum ada transaksi berbayar');
     await pbo.rowAction((await row.count()) ? row : anyRow, 'Ajukan refund');
     await expect(pbo.dialog.getByText(rx('Ajukan Refund')).first()).toBeVisible();
     // Client & payment sudah terisi (bukan placeholder "Pilih ...").
@@ -89,7 +90,7 @@ test.describe('Sanity PBO · Transactions', () => {
 });
 
 // ==================================================================== Billing & Billing Logs
-test.describe('Sanity PBO · Billing', () => {
+test.describe('Staging PBO · Billing', () => {
   test('PBO-033 Halaman Billing tampil & filter', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/billing', 'Billing Overview');
     await pbo.expectTexts('Lunas', 'Belum bayar', 'Terlambat');
@@ -103,8 +104,8 @@ test.describe('Sanity PBO · Billing', () => {
 
   test('PBO-034 Detail billing client', tc('Low'), async ({ pbo }) => {
     await pbo.open('/finance/billing', 'Billing Overview');
+    test.skip(!(await pbo.hasRows()), 'Belum ada data billing');
     const row = pbo.rows.first();
-    test.skip(!(await row.count()), 'Belum ada data billing');
     const client = (await row.getByRole('cell').first().innerText()).split('\n')[0].trim();
     await pbo.rowAction(row, 'Detail');
     await expect(pbo.page.getByText(client).first(), 'Detail harus milik client yang sama').toBeVisible();
@@ -122,7 +123,7 @@ test.describe('Sanity PBO · Billing', () => {
 });
 
 // ==================================================================== Subscription Tiers
-test.describe('Sanity PBO · Subscription Tiers', () => {
+test.describe('Staging PBO · Subscription Tiers', () => {
   test('PBO-036 Halaman Subscription Tiers tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/subscription-tiers', 'Manajemen Paket Berlangganan');
     await pbo.expectTexts('Segment harga langganan', 'Diskon global', 'Daftar paket');
@@ -238,7 +239,7 @@ test.describe('Sanity PBO · Subscription Tiers', () => {
 });
 
 // ==================================================================== Token Packs
-test.describe('Sanity PBO · Token Packs', () => {
+test.describe('Staging PBO · Token Packs', () => {
   test('PBO-043 Halaman Token Packs tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/token-packs', 'Token Pricelist');
     await pbo.expectTexts('Batas pembelian per transaksi', 'Daftar paket token');
@@ -315,7 +316,7 @@ test.describe('Sanity PBO · Token Packs', () => {
 });
 
 // ==================================================================== Refund
-test.describe('Sanity PBO · Refund', () => {
+test.describe('Staging PBO · Refund', () => {
   test('PBO-047 Halaman Refund tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/refunds', 'Refund');
     await pbo.expectTexts('Menunggu persetujuan', 'Disetujui', 'Ditolak', 'Diproses', 'Berhasil', 'Gagal');
@@ -385,7 +386,7 @@ test.describe('Sanity PBO · Refund', () => {
 });
 
 // ==================================================================== Financial Audit
-test.describe('Sanity PBO · Financial Audit', () => {
+test.describe('Staging PBO · Financial Audit', () => {
   test('PBO-051 Halaman Financial Audit tampil', tc('High'), async ({ pbo }) => {
     await pbo.open('/finance/financial-audit', 'Financial Audit');
     await pbo.expectTexts('Penyesuaian token', 'Refund diajukan', 'Refund disetujui', 'Refund ditolak', 'Refund diproses', 'Refund gagal', 'Pembayaran gagal');

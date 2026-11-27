@@ -1,54 +1,205 @@
 # Sanity Test — Optimark & PBO
 
-Sanity test sebelum/sesudah deployment. Test case diambil dari Google Sheet
-**"Sanity Test — Optimark & PBO"**. ID dan judul test sama persis dengan kolom **ID** dan **Test Scenario**
-di sheet, jadi hasil run bisa langsung disalin ke kolom *Status Before / Status After*.
+Pengecekan cepat **sebelum dan sesudah deployment** untuk dua aplikasi:
 
-| Folder | Tab sheet | Aplikasi | ID |
-|---|---|---|---|
-| `optimark/` | Sanity Test - Optimark | https://staging-app.optimark.ai | SAN-001 … SAN-074 (74 TC) |
-| `pbo/` | Sanity Test - PBO | https://staging-pbo.optimark.ai | PBO-001 … PBO-069 (69 TC) |
+- **Optimark**: aplikasi client
+- **PBO**: back office, login lewat SSO
 
-## Setup `.env`
+Test case diambil dari Google Sheet **"Sanity Test — Optimark & PBO"**. Setiap test memakai **ID dan judul
+yang sama** dengan sheet (mis. `SAN-012`, `PBO-031`), jadi hasil run bisa langsung disalin ke kolom
+*Status Before / Status After*.
 
-```env
-USER_EMAIL=...            # akun QA Optimark (sudah ada)
-USER_PASSWORD=...
-PBO_URL=https://staging-pbo.optimark.ai
-PBO_EMAIL=...             # akun Super Admin PBO, login lewat SSO sso.usahakreatif.co.id
-PBO_PASSWORD=...
-PBO_B_EMAIL=...           # opsional: staf PBO kedua, untuk persetujuan refund maker-checker (PBO-050)
-PBO_B_PASSWORD=...
-PBO_REFUND_CLIENT=...     # opsional: nama client PBO yang punya pembayaran lunas (PBO-049)
-```
+---
 
-Kalau `PBO_EMAIL` / `PBO_PASSWORD` kosong, test PBO di-**skip** (bukan gagal). SAN-065 dan SAN-067
-tetap jalan tanpa akun PBO, hanya perbandingan dengan data PBO yang dilewati.
-
-## Menjalankan
+## Mulai cepat
 
 ```bash
-npm run test:sanity                    # semua sanity yang AMAN (tanpa token & tanpa ubah data)
-npm run test:sanity:optimark           # hanya Optimark
-npm run test:sanity:pbo                # hanya PBO
-npm run test:sanity -- --grep @high    # hanya prioritas High
-npm run test:sanity -- --grep SAN-024  # satu test case
-npm run test:sanity:all                # SEMUA, termasuk @tokens dan @destructive
-npm run report:sanity                  # laporan HTML (playwright-report-sanity/)
+# 1. Isi akun di file env (sekali saja)
+#    staging -> .env        (sudah ada)
+#    prod    -> .env.prod   (salin dari .env.prod.example)
+
+# 2. Jalankan
+npm run test:sanity:staging      # staging
+npm run test:sanity:prod         # prod
+
+# 3. Lihat laporan
+npm run report:sanity:staging
+npm run report:sanity:prod
 ```
 
-Seperti test E2E, test bertanda `@tokens` (memakai token AI) dan `@destructive` (membuat/mengubah/menghapus
-data staging) tidak ikut run default. Pakai `INCLUDE=tokens`, `INCLUDE=destructive`, atau `test:sanity:all`.
+---
 
-## Catatan
+## Dua lingkungan
 
-- **Prioritas** sheet menjadi tag `@high` / `@medium` / `@low`.
-- **Data uji** selalu bernama `QA Sanity <timestamp>` (client, paket, campaign, post, dll).
-  Pengaturan global PBO (cutoff legacy, diskon global, batas pembelian, assumptions) dikembalikan ke nilai awal.
-- **Berurutan (serial)**: kelompok test yang memakai data uji yang sama, mis. PBO-018 → 021…026 → 028
-  (client uji), PBO-038 → 039 → 040 (paket uji), SAN-015 → 016 → 017 (media uji). Kalau satu gagal,
-  sisanya di-skip.
-- **Sebagian manual**: SAN-003 (pilih akun Google), SAN-069/070 (OAuth Facebook/TikTok), SAN-053 (cek post di
-  sosmed). Bagian otomatis berhenti di redirect, bagian manual dicatat sebagai anotasi `manual` di laporan.
-- **Bergantung data lain**: SAN-026 mencari chat "kopi" dari SAN-024; PBO-053 butuh PBO-025 & PBO-049.
-- Helper: `src/utils/sanity.ts`, page object PBO `src/pages/pbo-page.ts`, fixture `src/fixtures/sanity.ts`.
+| | Staging | Prod |
+|---|---|---|
+| Optimark | https://staging-app.optimark.ai | https://app.optimark.ai |
+| PBO | https://staging-pbo.optimark.ai | https://pbo.optimark.ai |
+| Folder test | `tests/sanity/staging/` | `tests/sanity/prod/` |
+| File env | `.env` | `.env.prod` |
+| Jumlah test case | 143 (semua) | 81 (hanya yang aman) |
+| Laporan | `playwright-report-sanity-staging/` | `playwright-report-sanity-prod/` |
+| Sesi login | `auth/` | `auth/prod/` |
+
+Lingkungan dipilih oleh script npm (variabel `TEST_ENV`), jadi tidak perlu mengubah apa pun di kode.
+
+---
+
+## Struktur folder
+
+```
+tests/sanity/
+├── staging/
+│   ├── optimark/   SAN-001 … SAN-074   (74 test case)
+│   └── pbo/        PBO-001 … PBO-069   (69 test case)
+└── prod/
+    ├── optimark/   43 test case
+    └── pbo/        38 test case
+```
+
+Kode pendukung **dipakai bersama** oleh staging dan prod:
+
+| File | Isi |
+|---|---|
+| `playwright.sanity.config.ts` | Satu config untuk dua lingkungan |
+| `src/config/env.ts` | Memilih lingkungan dan membaca `.env` / `.env.prod` |
+| `src/pages/pbo-page.ts` | Page object PBO (page object Optimark ada di `src/pages/`) |
+| `src/fixtures/sanity.ts` | Fixture `pbo`, `pboAnon`, `pboSecond`, `pboOptional` |
+| `src/utils/sanity.ts` | Helper: `tc()`, dropdown, download, validasi wajib isi, dll. |
+
+File di dalam `optimark/` dan `pbo/` dikelompokkan per menu sesuai urutan sheet, mis. `01-auth`,
+`02-menu-utama`, `04-finance`. Nama file di `staging/` dan `prod/` sama, jadi mudah dibandingkan.
+
+---
+
+## Semua perintah
+
+| Perintah | Yang dijalankan |
+|---|---|
+| `npm run test:sanity:staging` | Staging, Optimark + PBO (test aman) |
+| `npm run test:sanity:staging:optimark` | Staging, Optimark saja |
+| `npm run test:sanity:staging:pbo` | Staging, PBO saja |
+| `npm run test:sanity:staging:all` | Staging, **termasuk** test yang memakai token & mengubah data |
+| `npm run test:sanity:prod` | Prod, Optimark + PBO |
+| `npm run test:sanity:prod:optimark` | Prod, Optimark saja |
+| `npm run test:sanity:prod:pbo` | Prod, PBO saja |
+| `npm run report:sanity:staging` / `report:sanity:prod` | Buka laporan HTML |
+
+`npm run test:sanity` tanpa akhiran = staging.
+
+**Filter tambahan** (bisa ditambahkan ke perintah mana pun di atas, setelah `--`):
+
+```bash
+npm run test:sanity:prod -- --grep @high      # hanya prioritas High (juga @medium / @low)
+npm run test:sanity:prod -- --grep SAN-012    # satu test case
+npm run test:sanity:prod -- --headed          # browser tampil (atau HEADLESS=false di file env)
+```
+
+---
+
+## Isi file env
+
+**Staging: `.env`**
+
+```env
+BASE_URL=https://staging-app.optimark.ai
+USER_EMAIL=           # akun QA Optimark
+USER_PASSWORD=
+PBO_URL=https://staging-pbo.optimark.ai
+PBO_EMAIL=            # akun Super Admin PBO (SSO)
+PBO_PASSWORD=
+PBO_B_EMAIL=          # opsional: staf PBO kedua, untuk persetujuan refund (PBO-050)
+PBO_B_PASSWORD=
+PBO_REFUND_CLIENT=    # opsional: nama client yang punya pembayaran lunas (PBO-049)
+```
+
+**Prod: `.env.prod`** (template: `.env.prod.example`)
+
+```env
+BASE_URL=https://app.optimark.ai
+USER_EMAIL=
+USER_PASSWORD=
+PBO_URL=https://pbo.optimark.ai
+PBO_EMAIL=
+PBO_PASSWORD=
+```
+
+- `.env.prod` dibaca **sendiri** (tanpa `.env`), jadi akun staging tidak pernah terpakai di prod.
+- Kalau akun kosong, test yang membutuhkannya **di-skip** (bukan gagal), dengan pesan yang menyebut file env-nya.
+- Password yang memuat `#` wajib diberi tanda kutip: `USER_PASSWORD="Abc12##"`.
+
+---
+
+## Aturan penting untuk prod
+
+1. **Test yang mengubah data atau memakai token tidak pernah jalan di prod.** Folder `prod/` tidak berisi test
+   semacam itu, dan config tetap membuang tag `@destructive` / `@tokens` walaupun `INCLUDE=all` dipakai.
+2. **Test E2E (`npm test`) dan cek UI (`npm run test:ui`) menolak jalan ke prod.** Keduanya membuat dan menghapus
+   data, jadi hanya untuk staging.
+3. **Optimark prod dilindungi Cloudflare.** Browser otomatis bisa tertahan di halaman "Performing security
+   verification". Minta tim DevOps membuka akses untuk mesin QA (allowlist IP atau header khusus QA).
+
+---
+
+## Tag pada test
+
+| Tag | Arti |
+|---|---|
+| `@high` `@medium` `@low` | Prioritas dari sheet |
+| `@tokens` | Memakai token AI sungguhan (staging saja, ikut lewat `test:sanity:staging:all`) |
+| `@destructive` | Membuat / mengubah / menghapus data (staging saja, ikut lewat `test:sanity:staging:all`) |
+| `@bug` | Bug yang sudah diketahui: test **diharapkan gagal**. Kalau tiba-tiba lolos, bug-nya sudah diperbaiki |
+
+Data uji di staging selalu bernama `QA Sanity <timestamp>`. Pengaturan global PBO (cutoff legacy, diskon global,
+batas pembelian, assumptions) dikembalikan ke nilai awal setelah test.
+
+---
+
+## Catatan per test case
+
+**Bug yang sudah diketahui (staging, ditandai `@bug`).** Di prod tanda ini tidak dipakai, jadi kalau bug yang
+sama ada di prod, test langsung gagal.
+
+| ID | Bug |
+|---|---|
+| SAN-045 | Tab **Site Audit** di halaman SEO crash (`TypeError: w.map is not a function`) |
+| SAN-065 | Halaman **/billing/top-up** crash (Application error) |
+| SAN-067 | **Choose plan** nonaktif dan **View plans** tidak membuka daftar paket (lihat BILL-03) |
+
+**Sebagian manual.** Otomasi berhenti di redirect/popup, langkah manualnya dicatat di laporan.
+
+| ID | Bagian manual |
+|---|---|
+| SAN-003 | Memilih akun Google |
+| SAN-069, SAN-070 | Login OAuth Facebook / TikTok |
+| SAN-053 | Mengecek post muncul di akun sosmed (staging) |
+
+**Butuh data dari test lain.** Kalau datanya belum ada, test di-skip.
+
+| ID | Butuh |
+|---|---|
+| SAN-026 | Riwayat chat AI Assistant (dari SAN-024) |
+| SAN-057 | Minimal 1 campaign (dari SAN-055) |
+| PBO-021 … 026, 028 | Client uji dari PBO-018 (staging, berjalan berurutan) |
+| PBO-039, 040 | Paket uji dari PBO-038 (staging, berjalan berurutan) |
+| PBO-053 | Aksi dari PBO-025 dan PBO-049 (staging) |
+
+**Berbeda dengan sheet.** Expected result di sheet perlu diperbarui:
+
+| ID | Perbedaan |
+|---|---|
+| SAN-028 | Kategori Image Generator sekarang: All, Promo Poster, Instagram Feed, Instagram Story, Ad Banner, Product Photography |
+| SAN-058 | Tombol My Website sekarang "Generate (60 tokens)", bukan "Generate website" |
+
+---
+
+## Menambah atau mengubah test case
+
+- **Tampilan berubah di kedua lingkungan:** perbaiki locator di page object (`src/pages/`) atau helper, tidak
+  perlu mengubah dua file test.
+- **Langkah atau expected result berubah:** ubah file di `staging/`, lalu terapkan perubahan yang sama ke file
+  dengan nama sama di `prod/`, kecuali test-nya mengubah data.
+- **Hanya prod yang berbeda:** ubah file di `prod/` saja.
+- **Test baru yang mengubah data atau memakai token:** beri `tc('High', { destructive: true })` atau
+  `{ tokens: true }`, dan taruh di `staging/` saja.
+- Header tiap file di `prod/` mencantumkan ID yang sengaja tidak dijalankan di prod.

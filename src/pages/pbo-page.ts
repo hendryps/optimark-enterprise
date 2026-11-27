@@ -1,5 +1,6 @@
 /**
- * Page object PBO / Back Office (staging-pbo.optimark.ai) untuk sanity test PBO.
+ * Page object PBO / Back Office untuk sanity test PBO (staging-pbo.optimark.ai dan pbo.optimark.ai;
+ * alamatnya dari PBO_URL di file env).
  *
  * PBO memakai bahasa Indonesia dan login lewat SSO organisasi (sso.usahakreatif.co.id).
  * Semua halaman PBO punya pola sama: heading, kartu ringkasan yang bisa diklik sebagai filter,
@@ -7,7 +8,7 @@
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { env } from '../config/env';
-import { dropdown, expectHealthy, pick, requiredMessage } from '../utils/sanity';
+import { dropdown, expectHealthy, pick } from '../utils/sanity';
 import { rx, rxExact } from '../utils/text';
 import { BasePage } from './base-page';
 
@@ -102,8 +103,21 @@ export class PboPage extends BasePage {
     return this.page.getByText(/(Menampilkan|Showing)\s.*\d/i).first();
   }
 
-  /** Total N dari teks paginasi (0 kalau tidak ada teks paginasi). */
+  /** Tunggu tabel atau empty state tampil dan request data selesai (maks. 5 detik menunggu jaringan tenang). */
+  async waitForData(): Promise<void> {
+    await this.expectTableOrEmpty('Belum ada', 'Tidak ada');
+    await this.page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
+  }
+
+  /** Apakah tabel berisi data (menunggu data selesai dimuat lebih dulu). */
+  async hasRows(): Promise<boolean> {
+    await this.waitForData();
+    return (await this.rows.count()) > 0;
+  }
+
+  /** Total N dari teks paginasi (0 kalau tidak ada teks paginasi). Menunggu data selesai dimuat. */
   async totalRows(): Promise<number> {
+    await this.waitForData();
     if (!(await this.rangeText.count())) return 0;
     const m = (await this.rangeText.innerText()).match(/(?:dari|of)\s+([\d.,]+)/i);
     return m ? parseInt(m[1].replace(/[.,]/g, ''), 10) : 0;
@@ -159,11 +173,6 @@ export class PboPage extends BasePage {
     return this.dialog.getByRole('button', { name: rxExact(name) });
   }
 
-  /** Pesan wajib isi di dalam dialog. */
-  get requiredError(): Locator {
-    return requiredMessage(this.dialog);
-  }
-
   /** Notifikasi toast (sonner / role=status / alert). */
   toast(text?: string | RegExp): Locator {
     const t = this.page.locator('[data-sonner-toast], [role=status], [role=alert]').filter({ visible: true });
@@ -177,6 +186,7 @@ export class PboPage extends BasePage {
 
   /** Klik tombol di baris tabel (atau menu aksi baris) berdasarkan nama. */
   async rowAction(row: Locator, action: string): Promise<void> {
+    await expect(row).toBeVisible();
     const direct = row.getByRole('button', { name: rx(action) }).or(row.getByRole('link', { name: rx(action) })).first();
     if (await direct.count()) {
       await direct.click();
