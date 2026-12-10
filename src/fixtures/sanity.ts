@@ -16,6 +16,7 @@ import type { Browser, TestInfo } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AUTH_DIR, env, ENV_FILE_NAME, pboCredentials } from '../config/env';
+import { applyProdAccess } from '../config/prod-access';
 import { PboPage, pboSsoLogin } from '../pages/pbo-page';
 import { openSession } from './sessions';
 import { expect, test as base } from './index';
@@ -32,6 +33,7 @@ async function pboState(browser: Browser, second: boolean): Promise<string | nul
 
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   const context = await browser.newContext();
+  await applyProdAccess(context);
   context.setDefaultTimeout(env.defaultTimeoutMs);
   context.setDefaultNavigationTimeout(30_000);
   const page = await context.newPage();

@@ -8,6 +8,7 @@
  * File prod dibaca SENDIRI (tanpa .env) supaya akun staging tidak pernah terpakai di prod.
  */
 import dotenv from 'dotenv';
+import fs from 'node:fs';
 import path from 'node:path';
 
 /** Folder root proyek (dua level di atas src/config). */
@@ -36,6 +37,27 @@ const DEFAULT_URLS: Record<TestEnv, { app: string; pbo: string }> = {
 
 // Baca file env supaya isinya bisa diambil lewat process.env
 dotenv.config({ path: ENV_FILE, quiet: true });
+keepHashInPasswords(ENV_FILE);
+
+/**
+ * dotenv menganggap `#` pada nilai TANPA kutip sebagai awal komentar, jadi USER_PASSWORD=00Abc##1 terbaca "00Abc".
+ * Untuk variabel *PASSWORD, ambil nilai mentah satu baris penuh supaya tanda baca (#, !, dll.) ikut terbaca.
+ * Nilai yang diberi kutip ("..." / '...') tetap diurus dotenv. Variabel yang sudah diset dari terminal tidak ditimpa.
+ */
+function keepHashInPasswords(file: string): void {
+  if (!fs.existsSync(file)) return;
+  const content = fs.readFileSync(file, 'utf-8');
+  const parsed = dotenv.parse(content);
+  for (const line of content.split(/?
+/)) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Z0-9_]*PASSWORD)\s*=\s*(.*?)\s*$/);
+    if (!match) continue;
+    const [, key, value] = match;
+    if (!value.includes('#') || /^["'`]/.test(value)) continue;
+    if (process.env[key] !== parsed[key]) continue; // diset dari luar file, biarkan
+    process.env[key] = value;
+  }
+}
 
 /** Ambil angka dari .env; pakai `fallback` kalau kosong atau bukan angka. */
 function num(name: string, fallback: number): number {

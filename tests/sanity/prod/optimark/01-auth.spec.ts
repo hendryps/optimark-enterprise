@@ -10,6 +10,9 @@ import { RESET_SUBJECT } from '../../../../src/utils/new-account';
 import { rx } from '../../../../src/utils/text';
 import { expect, tc, test } from '../../../../src/fixtures/sanity';
 
+/** Test password (password salah bisa mengunci akun, reset password) dimatikan sementara. */
+const SKIP_PASSWORD = 'Sementara di-skip: test password dinonaktifkan dulu (akun QA prod ter-lock). Aktifkan lagi setelah akun diganti.';
+
 test.describe('Prod Optimark · Auth', () => {
   test('SAN-001 Login dengan email & password valid', tc('High'), async ({ auth, account }) => {
     await auth.openLogin();
@@ -21,6 +24,7 @@ test.describe('Prod Optimark · Auth', () => {
   });
 
   test('SAN-002 Login dengan password salah', tc('High'), async ({ auth, account }) => {
+    test.skip(true, SKIP_PASSWORD);
     await auth.openLogin();
     await auth.submit(account.email, 'SalahPassword123');
     await auth.expectRejected();
@@ -46,6 +50,7 @@ test.describe('Prod Optimark · Auth', () => {
   });
 
   test('SAN-006 Kirim link reset password', tc('Medium'), async ({ forgotPage, mailbox, account }) => {
+    test.skip(true, SKIP_PASSWORD);
     test.skip(!/@mailsac\.com$/i.test(account.email), 'Akun uji bukan alamat Mailsac, email reset tidak bisa dicek');
     const before = await mailbox.countMails(account.email, RESET_SUBJECT);
     await forgotPage.open();

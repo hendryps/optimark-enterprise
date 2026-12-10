@@ -23,3 +23,5 @@ playwright-report-sanity-*/
 test-results-sanity-*/
 # Sesi & akun lingkungan prod
 .env.prod
+playwright-report-prod/
+test-results-prod/

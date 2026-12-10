@@ -22,6 +22,13 @@
     "test:sanity:prod:pbo": "cross-env TEST_ENV=prod playwright test -c playwright.sanity.config.ts --project=pbo",
     "report:sanity:staging": "playwright show-report playwright-report-sanity-staging",
     "report:sanity:prod": "playwright show-report playwright-report-sanity-prod",
+    "test:prod:sanity": "cross-env TEST_ENV=prod playwright test -c playwright.prod.config.ts",
+    "test:prod:sanity:destructive": "cross-env TEST_ENV=prod PROD_INCLUDE=destructive playwright test -c playwright.prod.config.ts",
+    "test:prod:sanity:tokens": "cross-env TEST_ENV=prod PROD_INCLUDE=tokens playwright test -c playwright.prod.config.ts",
+    "test:prod:sanity:all": "cross-env TEST_ENV=prod PROD_INCLUDE=all playwright test -c playwright.prod.config.ts",
+    "test:prod:sanity:baseline": "cross-env TEST_ENV=prod MIGRATION_SNAPSHOT=record playwright test -c playwright.prod.config.ts",
+    "report:prod:sanity": "playwright show-report playwright-report-prod",
+    "prod:chrome": "node scripts/open-prod-chrome.mjs",
     "test:list": "playwright test --list",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report playwright-report"

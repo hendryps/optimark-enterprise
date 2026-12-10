@@ -15,6 +15,8 @@
 import { test as base, type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import fs from 'node:fs';
 import { AUTH_DIR, authFile, credentials, env, ENV_FILE_NAME, type Role } from '../config/env';
+import { applyProdAccess } from '../config/prod-access';
+import { connectProdChrome, PROD_CHROME_CDP } from '../config/prod-chrome';
 import { AuthPage } from '../pages/auth-page';
 
 /**
@@ -57,6 +59,7 @@ export async function openSession(browser: Browser, options: SessionOptions = {}
     baseURL: options.withBaseUrl === false ? undefined : (options.baseUrl ?? env.baseUrl),
     recordVideo: { dir: videoDir, size: { width: 1280, height: 720 } },
   });
+  await applyProdAccess(context); // prod: header lolos Cloudflare (no-op di staging)
   context.setDefaultTimeout(options.timeoutMs ?? env.defaultTimeoutMs);
   context.setDefaultNavigationTimeout(20_000); // staging kadang lambat memuat halaman
   const page = await context.newPage();
@@ -106,6 +109,7 @@ export async function loginState(browser: Browser, role: Role, testInfo: TestInf
 
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   const context = await browser.newContext({ baseURL: env.baseUrl });
+  await applyProdAccess(context);
   context.setDefaultTimeout(env.defaultTimeoutMs);
   context.setDefaultNavigationTimeout(20_000);
   const page = await context.newPage();
@@ -137,7 +141,24 @@ function loggedInFixture(role: Role) {
   };
 }
 
-export const sessionsTest = base.extend<SessionFixtures>({
+/**
+ * Prod + PROD_CHROME_CDP: semua test memakai Chrome ASLI yang dibuka `npm run prod:chrome` (lolos Cloudflare),
+ * bukan Chrome yang dijalankan Playwright. Mode lain: browser bawaan Playwright seperti biasa.
+ */
+const withBrowser = PROD_CHROME_CDP
+  ? base.extend<object, { browser: Browser }>({
+      browser: [
+        async ({}, use) => {
+          const browser = await connectProdChrome();
+          await use(browser);
+          await browser.close(); // hanya memutus sambungan + menutup konteks buatan test; Chrome tetap terbuka
+        },
+        { scope: 'worker' },
+      ],
+    })
+  : base;
+
+export const sessionsTest = withBrowser.extend<SessionFixtures>({
   app: loggedInFixture('default'),
   userB: loggedInFixture('userB'),
   newUser: loggedInFixture('newUser'),

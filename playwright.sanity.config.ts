@@ -34,7 +34,8 @@ const folder = `./tests/sanity/${TEST_ENV}`;
 
 export default defineConfig({
   testDir: folder,
-  globalSetup: './src/config/global-setup.ts',
+  // Prod: preflight Cloudflare (centang manual sekali bila diminta, lihat src/config/global-setup-prod.ts).
+  globalSetup: TEST_ENV === 'prod' ? './src/config/global-setup-prod.ts' : './src/config/global-setup.ts',
   workers: 1, // akun QA dipakai bersama + rate limit server
   fullyParallel: false,
   retries: 0,
