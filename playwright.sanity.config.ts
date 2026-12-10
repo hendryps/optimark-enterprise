@@ -1,8 +1,8 @@
 /**
- * Konfigurasi Playwright KHUSUS sanity test (folder tests/sanity/), untuk DUA lingkungan:
+ * Konfigurasi Playwright KHUSUS sanity test (folder tests/<staging|prod>/sanity/), untuk DUA lingkungan:
  *
- *   TEST_ENV=staging (default) -> tests/sanity/staging/  + file .env       (staging-app / staging-pbo)
- *   TEST_ENV=prod              -> tests/sanity/prod/     + file .env.prod  (app.optimark.ai / pbo.optimark.ai)
+ *   TEST_ENV=staging (default) -> tests/staging/sanity/  + file .env       (staging-app / staging-pbo)
+ *   TEST_ENV=prod              -> tests/prod/sanity/     + file .env.prod  (app.optimark.ai / pbo.optimark.ai)
  *
  * Tiap lingkungan punya 2 project: `optimark` (aplikasi client) dan `pbo` (back office).
  * Test case diambil dari Google Sheet "Sanity Test — Optimark & PBO" (before vs after deployment).
@@ -30,7 +30,7 @@ if (include !== 'tokens' && include !== 'all') excluded.push('@tokens');
 if (include !== 'destructive' && include !== 'all') excluded.push('@destructive');
 
 const chrome = { browserName: 'chromium' as const, channel: 'chrome' };
-const folder = `./tests/sanity/${TEST_ENV}`;
+const folder = `./tests/${TEST_ENV}/sanity`;
 
 export default defineConfig({
   testDir: folder,
@@ -44,9 +44,9 @@ export default defineConfig({
   grepInvert: excluded.length ? new RegExp(excluded.join('|')) : undefined,
   reporter: [
     ['list'],
-    ['html', { outputFolder: `playwright-report-sanity-${TEST_ENV}`, open: 'never' }],
+    ['html', { outputFolder: `reports/sanity-${TEST_ENV}/html`, open: 'never' }],
   ],
-  outputDir: `test-results-sanity-${TEST_ENV}`,
+  outputDir: `reports/sanity-${TEST_ENV}/results`,
   metadata: { environment: TEST_ENV, app: env.baseUrl, pbo: env.pboUrl },
   use: {
     headless: env.headless,

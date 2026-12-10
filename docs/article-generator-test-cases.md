@@ -1,15 +1,15 @@
 # Test Case Article Generator
 
 Sumber: Google Sheet Article Generator (tab gid `810030`), ditambah eksplorasi langsung di staging (`https://staging-app.optimark.ai/article-generator`) pada 23-11-2026 memakai akun QA.
-Spec Playwright: [tests/e2e/article-generator/article-generator.spec.ts](../tests/e2e/article-generator/article-generator.spec.ts)
+Spec Playwright: [tests/staging/e2e/article-generator/article-generator.spec.ts](../tests/staging/e2e/article-generator/article-generator.spec.ts)
 Page object: [article-generator-page.ts](../src/pages/article-generator-page.ts)
 
 ID test di Playwright **sama persis** dengan kolom *Test Case ID* di sheet (`TC-AG-001` .. `TC-AG-138`):
 
 ```bash
-npx playwright test tests/e2e/article-generator              # run aman (65 ID, tanpa token)
-npm run test:tokens -- tests/e2e/article-generator            # + test yang generate artikel / Edit with AI
-npm run test:all -- tests/e2e/article-generator               # + test Media Library (pindah/buat folder)
+npx playwright test tests/staging/e2e/article-generator              # run aman (65 ID, tanpa token)
+npm run test:tokens -- tests/staging/e2e/article-generator            # + test yang generate artikel / Edit with AI
+npm run test:all -- tests/staging/e2e/article-generator               # + test Media Library (pindah/buat folder)
 npx playwright test -g "TC-AG-042"                            # satu test case
 ```
 

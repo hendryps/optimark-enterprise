@@ -1,7 +1,7 @@
 /**
  * Fixture SANITY TEST: semua fixture biasa (app, anon, dashboard, mailbox, ...) + fixture PBO.
  *
- *   import { expect, tc, test } from '../../../../src/fixtures/sanity';   // dari tests/sanity/<env>/<app>/
+ *   import { expect, tc, test } from '../../../../src/fixtures/sanity';   // dari tests/<staging|prod>/sanity/<app>/
  *
  *   test('PBO-004 Halaman Dashboard tampil normal', tc('High'), async ({ pbo }) => { ... });
  *

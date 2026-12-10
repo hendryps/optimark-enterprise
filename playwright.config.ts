@@ -20,7 +20,7 @@ if (include !== 'tokens' && include !== 'all') excluded.push('@tokens');
 if (include !== 'destructive' && include !== 'all') excluded.push('@destructive');
 
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests/staging/e2e',
   // Dijalankan sekali di awal run (mis. reset akun dummy).
   globalSetup: './src/config/global-setup.ts',
   // Test dijalankan satu per satu: akun QA dipakai bersama dan server staging punya batas percobaan (rate limit).
@@ -32,8 +32,8 @@ export default defineConfig({
   expect: { timeout: env.defaultTimeoutMs },
   // Test dengan penanda @tokens / @destructive dilewati kecuali diminta lewat INCLUDE.
   grepInvert: excluded.length ? new RegExp(excluded.join('|')) : undefined,
-  reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
-  outputDir: 'test-results',
+  reporter: [['list'], ['html', { outputFolder: 'reports/e2e/html', open: 'never' }]],
+  outputDir: 'reports/e2e/results',
   use: {
     baseURL: env.baseUrl,
     headless: env.headless,

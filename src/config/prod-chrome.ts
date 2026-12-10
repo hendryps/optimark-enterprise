@@ -9,14 +9,10 @@
  * Aktif kalau TEST_ENV=prod dan PROD_CHROME_CDP diisi di .env.prod, mis. PROD_CHROME_CDP=http://127.0.0.1:9222
  */
 import { chromium, type Browser } from '@playwright/test';
-import path from 'node:path';
-import { AUTH_DIR, env, ENV_FILE_NAME, TEST_ENV } from './env';
+import { env, ENV_FILE_NAME, TEST_ENV } from './env';
 
 /** Alamat port debugging Chrome asli. Kosong = mode biasa (Playwright menjalankan Chrome sendiri). */
 export const PROD_CHROME_CDP = TEST_ENV === 'prod' ? (process.env.PROD_CHROME_CDP ?? '').trim() : '';
-
-/** Folder profil Chrome khusus QA prod (cookie Cloudflare & login tersimpan di sini). */
-export const PROD_CHROME_PROFILE = path.join(AUTH_DIR, 'chrome-profile');
 
 /** Sambungkan Playwright ke Chrome asli yang sudah dibuka lewat `npm run prod:chrome`. */
 export async function connectProdChrome(): Promise<Browser> {

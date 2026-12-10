@@ -1,5 +1,5 @@
 /**
- * Helper khusus SANITY TEST (tests/sanity/staging/* dan tests/sanity/prod/*).
+ * Helper khusus SANITY TEST (tests/staging/sanity/* dan tests/prod/sanity/*).
  *
  * Test case sanity ditarik dari Google Sheet "Sanity Test — Optimark & PBO" (tab "Sanity Test - Optimark"
  * ID SAN-xxx, tab "Sanity Test - PBO" ID PBO-xxx). ID dan judul test sama dengan kolom ID + Test Scenario

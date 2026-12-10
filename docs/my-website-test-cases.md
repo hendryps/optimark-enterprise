@@ -1,7 +1,7 @@
 # Test Case My Website
 
 Sumber: flowchart My Website, ditambah eksplorasi langsung di staging (`https://staging-app.optimark.ai/my-website`) pada 17-11-2026 memakai akun QA.
-Spec Playwright: [tests/e2e/my-website/my-website.spec.ts](../tests/e2e/my-website/my-website.spec.ts)
+Spec Playwright: [tests/staging/e2e/my-website/my-website.spec.ts](../tests/staging/e2e/my-website/my-website.spec.ts)
 Page object: [my-website-page.ts](../src/pages/my-website-page.ts), [website-builder-page.ts](../src/pages/website-builder-page.ts)
 
 ## Ringkasan
@@ -267,8 +267,8 @@ Catatan tambahan (bukan test terpisah): Save settings, Save navigation, Save tok
 ## Cara menjalankan
 
 ```powershell
-npx playwright test tests/e2e/my-website                         # 33 test aman
-$env:INCLUDE='destructive'; npx playwright test tests/e2e/my-website   # + test yang membuat website (dihapus otomatis)
-$env:INCLUDE='all'; npx playwright test tests/e2e/my-website           # semua, termasuk AI (tokens)
-npx playwright test tests/e2e/my-website --grep "WEB-26"         # satu test
+npx playwright test tests/staging/e2e/my-website                         # 33 test aman
+$env:INCLUDE='destructive'; npx playwright test tests/staging/e2e/my-website   # + test yang membuat website (dihapus otomatis)
+$env:INCLUDE='all'; npx playwright test tests/staging/e2e/my-website           # semua, termasuk AI (tokens)
+npx playwright test tests/staging/e2e/my-website --grep "WEB-26"         # satu test
 ```

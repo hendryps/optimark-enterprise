@@ -66,7 +66,7 @@ export async function openSession(browser: Browser, options: SessionOptions = {}
 
   // Trace dan screenshot saat test gagal direkam otomatis oleh Playwright (lihat `use` di playwright.config.ts).
   // Video dikelola di sini: file video baru lengkap setelah konteks ditutup. Kalau test GAGAL video
-  // dilampirkan ke laporan HTML (dan tersimpan di test-results/); kalau lolos video dibuang.
+  // dilampirkan ke laporan HTML (dan tersimpan di reports/<suite>/results/); kalau lolos video dibuang.
   const close = async () => {
     // Test bertanda `bug` (expected failure, tanda ✘ di terminal) dianggap "sesuai harapan" oleh Playwright,
     // jadi screenshot otomatisnya tidak diambil. Ambil manual supaya bukti bug tetap ada di laporan.

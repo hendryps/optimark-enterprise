@@ -1,27 +1,23 @@
+# Akun & rahasia (jangan di-commit)
 .env
-playwright-report/
-playwright-report-ui/
-test-results-ui/
+.env.prod
+# sesi login, profil Chrome prod, cookie Cloudflare
+/auth/
+
+# Dependency
 node_modules/
-auth/
-.playwright-mcp/
 
-QA-tests/.qa-catalog/auth.local.json
-QA-tests/.qa-catalog/state/
-.claude/settings.local.json
-
-# TypeScript / Playwright Test
-test-results/
+# Hasil run Playwright (laporan HTML, screenshot, video, trace)
+reports/
 blob-report/
 
-# Daftar akun dummy hasil test registrasi
+# Data uji: hanya file contoh yang di-commit
 test-data/*
-# File uji kecil untuk test Upload Media Library (ikut di-commit)
 !test-data/sample-image.jpg
 !test-data/sample-video.mp4
-playwright-report-sanity-*/
-test-results-sanity-*/
-# Sesi & akun lingkungan prod
-.env.prod
-playwright-report-prod/
-test-results-prod/
+
+# Tool & plugin Claude Code
+.playwright-mcp/
+.claude/settings.local.json
+QA-tests/.qa-catalog/auth.local.json
+QA-tests/.qa-catalog/state/

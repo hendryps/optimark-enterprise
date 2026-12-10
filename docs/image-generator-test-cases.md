@@ -1,7 +1,7 @@
 # Test Case Image Generator (versi artifact terbaru)
 
 Sumber: artifact https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG (prototype UI Optimark, menu **AI Marketing Studio > Image Generator**).
-Status: **DRAFT untuk di-review**. Spec Playwright ([image-generator.spec.ts](../tests/e2e/image-generator/image-generator.spec.ts)) belum diubah; setelah daftar ini disetujui, spec dan page object disesuaikan.
+Status: **DRAFT untuk di-review**. Spec Playwright ([image-generator.spec.ts](../tests/staging/e2e/image-generator/image-generator.spec.ts)) belum diubah; setelah daftar ini disetujui, spec dan page object disesuaikan.
 
 > **Update:** artifact hanya acuan UI/UX; elemen diambil dari staging (UI staging berbahasa Inggris: tab Templates/History, kategori Product Photography dll, Quality Low/Medium/High). Daftar di bawah masih memakai istilah artifact sebagai referensi. Di spec Playwright, ID lama IMG-01..35 dipertahankan (sesuai mapping Google Sheet) dan fitur baru ditambahkan sebagai IMG-36..46.
 
@@ -163,7 +163,7 @@ Prioritas: **H** = tinggi, **M** = sedang, **L** = rendah. Tipe: **Auto** = bisa
 ## Ringkasan
 
 - Total **71** test case: Auto 48 (tanpa token), Token 20, Manual 3.
-- Test **Token** sengaja hanya jalan dengan `npm run test:tokens -- tests/e2e/image-generator`, sama seperti spec sekarang.
+- Test **Token** sengaja hanya jalan dengan `npm run test:tokens -- tests/staging/e2e/image-generator`, sama seperti spec sekarang.
 
 ## Pemetaan ke IMG lama (untuk update [test-id-mapping.csv](test-id-mapping.csv))
 

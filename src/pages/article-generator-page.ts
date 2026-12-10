@@ -43,9 +43,6 @@ export interface Brief {
 /** Judul unik untuk data uji, supaya mudah dikenali (dan dibersihkan) di History/Media Library. */
 export const uniqueTopic = (base = 'QA AG'): string => `${base} ${Date.now().toString(36)}`;
 
-/** Jumlah kata sebuah teks (pemisah spasi). */
-export const wordCount = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
-
 export class ArticleGeneratorPage extends BasePage {
   static readonly PATH = '/article-generator';
 
@@ -383,11 +380,6 @@ export class ArticleGeneratorPage extends BasePage {
   /** Area editor artikel (contenteditable). */
   get editor(): Locator {
     return this.main.locator('[contenteditable="true"]').first();
-  }
-
-  /** Editor dalam mode read-only (saat preview versi lama). */
-  get readOnlyEditor(): Locator {
-    return this.main.locator('[contenteditable="false"]').first();
   }
 
   /** Blok paragraf pertama di editor. */

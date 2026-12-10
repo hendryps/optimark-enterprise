@@ -48,8 +48,7 @@ function keepHashInPasswords(file: string): void {
   if (!fs.existsSync(file)) return;
   const content = fs.readFileSync(file, 'utf-8');
   const parsed = dotenv.parse(content);
-  for (const line of content.split(/?
-/)) {
+  for (const line of content.split(/\r?\n/)) {
     const match = line.match(/^\s*(?:export\s+)?([A-Z0-9_]*PASSWORD)\s*=\s*(.*?)\s*$/);
     if (!match) continue;
     const [, key, value] = match;

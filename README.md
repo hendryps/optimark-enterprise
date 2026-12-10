@@ -1,139 +1,173 @@
 # Optimark E2E — Playwright + TypeScript
 
-Test otomatis untuk aplikasi Optimark, dijalankan di **staging** (`https://staging-app.optimark.ai`).
-Khusus **sanity test** ada dua lingkungan, staging dan **prod** (`https://app.optimark.ai`): lihat
-[tests/sanity/README.md](tests/sanity/README.md).
-Setiap test punya ID unik di judulnya (mis. `DASH-10`, `ASST-02`) supaya mudah dicari dan dicocokkan
-dengan Google Sheet (lihat [docs/test-id-mapping.csv](docs/test-id-mapping.csv) untuk ID lama → baru).
+Test otomatis untuk aplikasi **Optimark** (dan back office **PBO**).
+Setiap test punya **ID unik di judulnya** (mis. `DASH-10`, `IMG-01`) supaya mudah dicari dan dicocokkan dengan Google Sheet.
 
-## 1. Setup (sekali saja)
+---
 
-Butuh **Node.js 20 atau lebih baru**.
+## 1. Pilih suite yang mau dijalankan
+
+| Suite | Untuk apa | Lingkungan | Perintah | Panduan |
+|---|---|---|---|---|
+| **E2E** | Test lengkap per menu (positif & negatif) | staging | `npm test` | [staging/e2e](tests/staging/e2e/README.md) |
+| **Flow positif** | Memastikan semua fitur utama **jalan** (generate sampai jadi, CRUD, top-up) | staging & prod | `npm run test:staging:positive` · `npm run test:prod:positive:all` | [staging](tests/staging/positive/README.md) · [prod](tests/prod/positive/README.md) |
+| **Sanity** | Checklist before/after deploy dari Google Sheet (Optimark + PBO) | staging & prod | `npm run test:sanity:staging` · `npm run test:sanity:prod` | [staging](tests/staging/sanity/README.md) · [prod](tests/prod/sanity/README.md) |
+| **UI checking** | Tampilan vs desain, termasuk tablet & HP | staging | `npm run test:ui` | [tests/staging/ui-checking/README.md](tests/staging/ui-checking/README.md) |
+
+Laporan HTML: `npm run report` · `report:staging:positive` · `report:prod:positive` · `report:sanity:staging` · `report:sanity:prod` · `report:ui`
+
+---
+
+## 2. Setup (sekali saja)
+
+Butuh **Node.js 20+** dan **Google Chrome**.
 
 ```bash
-npm install                      # pasang semua paket
-                                 # browser test = Google Chrome (pasang Chrome biasa; atau: npx playwright install chrome)
-copy .env.example .env           # STAGING: isi USER_EMAIL / USER_PASSWORD (file .env tidak di-commit)
-copy .env.prod.example .env.prod # PROD (khusus sanity test prod): isi akun prod
+npm install
+copy .env.example .env             # STAGING: isi USER_EMAIL / USER_PASSWORD
+copy .env.prod.example .env.prod   # PROD (opsional): isi akun prod
 ```
 
-## 2. Menjalankan test
+> Password yang memuat `#` boleh ditulis apa adanya; lebih aman tetap diberi kutip: `USER_PASSWORD="Abc12##"`.
+> File `.env` dan `.env.prod` tidak di-commit.
+
+### Khusus PROD: lolos Cloudflare
+
+`app.optimark.ai` memblokir browser otomatis. Sebelum menjalankan test prod:
 
 ```bash
-npm test                              # run aman (default): tanpa test berat
-npm run test:headless                 # tanpa menampilkan browser
-npm run test:tokens                   # ikut menjalankan test yang MEMAKAI TOKEN asli
-npm run test:destructive              # ikut menjalankan test yang MENYIMPAN/MENGHAPUS data
-npm run test:all                      # semuanya
-npm run test:list                     # hanya daftar test, tidak dijalankan
-npm run report                        # buka laporan HTML (playwright-report/)
-npm run typecheck                     # cek kesalahan penulisan kode TypeScript
-
-# Memilih test tertentu
-npx playwright test tests/e2e/dashboard                    # satu folder (satu menu)
-npx playwright test tests/e2e/auth/login.spec.ts           # satu file
-npx playwright test -g "DASH-10"                     # satu test berdasarkan ID di judul
-npx playwright test -g "LOGIN"                       # semua test yang judulnya memuat teks itu (satu fitur)
-npx playwright test --ui                             # mode UI interaktif (enak untuk debugging)
-
-# Sanity test before/after deploy (Optimark + PBO), detail di tests/sanity/README.md
-npm run test:sanity:staging           # staging
-npm run test:sanity:prod              # prod (hanya test aman)
+npm run prod:chrome    # buka Chrome asli, centang "Verify you are human", biarkan jendela terbuka
 ```
 
-Test dijalankan **satu per satu** (bukan paralel) karena akun QA dipakai bersama dan server staging
-punya batas percobaan (rate limit). Test yang memakai token atau mengubah data **tidak ikut** run
-default; pakai perintah `test:tokens` / `test:destructive` kalau memang ingin menjalankannya.
+Test lalu menumpang ke Chrome itu (diatur `PROD_CHROME_CDP` di `.env.prod`). Solusi permanen: minta DevOps
+membuat pengecualian WAF lalu isi `PROD_EXTRA_HEADERS` (lihat `src/config/prod-access.ts`).
+
+---
 
 ## 3. Struktur folder
 
-| Folder / file | Isi |
-|---|---|
-| `tests/e2e/<menu>/*.spec.ts` | Test, satu folder per menu (`dashboard`, `auth`, `seo`, ...) |
-| `tests/ui-checking/` | Cek UI per fitur vs desain: **Brand Hub** (`brand-hub.spec.ts`, BHCK), **Image Generator** (`image-generator.spec.ts`, IGCK), **Media Library** (MLCK), **Auth** (AUCK), termasuk tablet/HP. Lihat [tests/ui-checking/README.md](tests/ui-checking/README.md) |
-| `tests/ui-compare/` | Data desain bersama (`design-spec.ts`) dan helper (`ui-helpers.ts`, `responsive-helpers.ts`). Kedua folder UI memakai config sendiri `playwright.ui.config.ts` (`npm run test:ui`, laporan `npm run report:ui`) |
-| `tests/sanity/` | **Sanity test** before/after deploy dari Google Sheet, **2 lingkungan**: `staging/` (staging-app & staging-pbo, file `.env`) dan `prod/` (app.optimark.ai & pbo.optimark.ai, file `.env.prod`), masing-masing berisi `optimark/` dan `pbo/`. Jalankan `npm run test:sanity:staging` / `npm run test:sanity:prod`. Lihat [tests/sanity/README.md](tests/sanity/README.md) |
-| `src/pages/` | **Page object**: semua locator dan langkah per halaman (`dashboard-page.ts`, ...), dasar bersama di `base-page.ts` dan `generator-page.ts` |
-| `src/fixtures/` | **Fixture**: `sessions.ts` (browser + login), `pages.ts` (halaman siap pakai), `account-state.ts` (skip sesuai kondisi akun), `auth.ts` (Mailsac + akun dummy), `index.ts` (pintu masuk) |
-| `src/utils/` | `text.ts` (pencarian teks dua bahasa), `case-info.ts` (`meta()` untuk skip/bug/token), `mailsac.ts`, `new-account.ts`, `sample-files.ts` |
-| `src/config/env.ts` | Membaca `.env` (URL staging, akun QA, timeout) |
-| `playwright.config.ts` | Pengaturan Playwright (browser, timeout, laporan, filter test berat) |
-| `docs/test-id-mapping.csv` | Pemetaan ID lama (Google Sheet) ke ID baru beserta file test-nya |
-| `docs/article-generator-test-cases.md` | 138 test case Article Generator (`TC-AG-xxx`, ID sama dengan Google Sheet) + status otomasi, untuk `tests/e2e/article-generator/` |
+Test dibagi per **lingkungan**: semua yang ke prod ada di `tests/prod/`, semua yang ke staging ada di `tests/staging/`.
+Setiap folder punya README sendiri (mulai dari [tests/README.md](tests/README.md)).
 
-## 4. Cara membaca dan menulis test
+```
+tests/
+├── prod/                 PROD (app.optimark.ai) · akun .env.prod
+│   ├── positive/         flow positif
+│   └── sanity/           sanity (optimark/, pbo/)
+└── staging/              STAGING (staging-app.optimark.ai) · akun .env
+    ├── e2e/<menu>/       E2E per menu
+    ├── positive/         flow positif
+    ├── sanity/           sanity (optimark/, pbo/)
+    ├── ui-checking/      tampilan vs desain
+    └── ui-compare/       data desain & helper UI (bukan test)
 
-Satu test = satu skenario. Polanya selalu **ARRANGE → ACT → ASSERT**:
+src/                      (penjelasan per file: src/README.md)
+├── pages/                page object: locator & langkah per halaman
+├── fixtures/             fixture: login, halaman siap pakai, kondisi akun, Mailsac
+├── utils/                helper (teks 2 bahasa, meta(), Mailsac, file contoh, flow positif, sanity)
+└── config/               baca .env/.env.prod, global setup, akses prod (Cloudflare)
 
-```ts
-import { expect, test } from '../../src/fixtures';
-
-test('BILL-04 View plans tersedia', async ({ billing }) => {
-  // ARRANGE: fixture `billing` sudah membuka halaman Billing dan sudah login
-  // ACT: (tidak ada aksi tambahan)
-  // ASSERT: tombol View plans harus tampil
-  await expect(billing.viewPlansButton).toBeVisible();
-});
+scripts/open-prod-chrome.mjs   buka Chrome asli untuk test prod (npm run prod:chrome)
+docs/                          daftar test case per fitur + pemetaan ID lama -> baru (docs/README.md)
+test-data/                     file uji (gambar, video); prod-assets/ untuk aset template (opsional)
 ```
 
-- **ID test** ditulis di awal judul: `'BILL-04 View plans tersedia'`.
-- **Fixture** (`billing`, `dashboard`, `app`, `anon`, `funded`, ...) ditulis di parameter. Playwright
-  menyiapkannya otomatis. Daftar lengkap ada di `src/fixtures/`.
-- **Locator dan langkah panjang** ada di page object (`src/pages/`), jadi test tetap pendek. Kalau
-  tampilan aplikasi berubah, cukup perbaiki di satu tempat.
-- **`expect(...)`** otomatis menunggu sampai kondisi terpenuhi (tidak perlu `sleep`).
+| Config | Folder test | Akun |
+|---|---|---|
+| `playwright.config.ts` | `tests/staging/e2e/` | `.env` |
+| `playwright.positive.staging.config.ts` | `tests/staging/positive/` | `.env` |
+| `playwright.prod.config.ts` | `tests/prod/positive/` | `.env.prod` |
+| `playwright.sanity.config.ts` | `tests/staging/sanity/` atau `tests/prod/sanity/` | `.env` / `.env.prod` |
+| `playwright.ui.config.ts` | `tests/staging/ui-checking/` | `.env` |
 
-### Kondisi khusus lewat `meta()`
+---
+
+## 4. Suite E2E (staging)
+
+```bash
+npm test                         # run aman: tanpa test yang memakai token / mengubah data
+npm run test:tokens              # + test yang MEMAKAI TOKEN asli
+npm run test:destructive         # + test yang MENYIMPAN/MENGHAPUS data
+npm run test:all                 # semuanya
+npm run test:headless            # tanpa menampilkan browser
+
+npx playwright test tests/staging/e2e/dashboard        # satu menu
+npx playwright test -g "DASH-10"               # satu test berdasarkan ID
+npx playwright test --ui                       # mode UI interaktif (debugging)
+npm run typecheck                              # cek kesalahan TypeScript
+```
+
+Test berjalan **satu per satu** (akun QA dipakai bersama + rate limit server).
+
+### Cara menulis test
+
+Satu test = satu skenario, pola **ARRANGE → ACT → ASSERT**:
 
 ```ts
 import { expect, meta, test } from '../../src/fixtures';
 
-// Belum bisa diotomasi -> dilewati dengan alasan
-test('REG-02 registrasi Google', meta({ skip: 'Butuh akun Google baru' }), async () => {});
+test('BILL-04 View plans tersedia', async ({ billing }) => {
+  await expect(billing.viewPlansButton).toBeVisible();   // fixture `billing` sudah login & membuka Billing
+});
 
-// Bug yang sudah diketahui -> DIHARAPKAN gagal. Kalau tiba-tiba lolos, test dianggap gagal
-// sebagai sinyal bug sudah diperbaiki dan `bug` boleh dilepas.
-test('CAMP-10 bahasa status', meta({ bug: 'Label tercampur bahasa' }), async ({ campaign }) => { /* ... */ });
-
-// Memakai token AI asli / mengubah data permanen -> tidak ikut run default
-test('IMG-23 generate', meta({ tokens: true }), async ({ imageGen, funded }) => { /* ... */ });
-test('MEDIA-12 upload', meta({ destructive: true }), async ({ mediaLibrary, files }) => { /* ... */ });
+test('REG-02 registrasi Google', meta({ skip: 'Butuh akun Google baru' }), async () => {});      // dilewati
+test('CAMP-10 bahasa status', meta({ bug: 'Label tercampur bahasa' }), async ({ campaign }) => {}); // bug diketahui
+test('IMG-23 generate', meta({ tokens: true }), async ({ imageGen, funded }) => {});              // pakai token
+test('MEDIA-12 upload', meta({ destructive: true }), async ({ mediaLibrary, files }) => {});      // ubah data
 ```
 
-### Fixture kondisi akun
+- **Locator & langkah panjang** ada di page object (`src/pages/`), jadi test tetap pendek.
+- **Fixture kondisi akun** membuat test otomatis di-skip kalau syarat tidak terpenuhi:
+  `funded`/`unfunded` (token), `connected`/`unconnected` (akun sosial), `withContent`/`noContent` (konten).
+- `expect(...)` otomatis menunggu; tidak perlu `sleep`.
 
-Akun QA bisa berubah (saldo habis, belum ada konten). Tambahkan fixture ini di parameter supaya test
-**otomatis dilewati** kalau syaratnya tidak terpenuhi, bukan gagal dengan pesan membingungkan:
-`funded` / `unfunded` (punya token / tidak), `connected` / `unconnected` (ada platform sosial / tidak),
-`withContent` / `noContent` (ada konten / belum).
+---
 
 ## 5. Arti hasil run
 
-- **passed**: sesuai yang diharapkan.
-- **skipped**: tidak bisa/tidak aman diotomasi, atau akun QA belum memenuhi syarat (alasan tertulis di laporan).
-- **expected failure**: test dengan `bug: ...` yang memang gagal (bug sudah tercatat).
-- **failed**: ada yang tidak sesuai. Buka `npm run report` untuk melihat error, screenshot, dan trace.
-
-## 6. Akun di `.env`
-
-| Variabel | Dipakai untuk |
+| Hasil | Arti |
 |---|---|
-| `TEST_ENV` | `staging` (default, baca `.env`) atau `prod` (baca `.env.prod`, khusus sanity test). Sudah diatur oleh script `test:sanity:*` |
-| `BASE_URL` | Alamat aplikasi Optimark (staging di `.env`, prod di `.env.prod`) |
-| `PBO_URL` / `PBO_EMAIL` / `PBO_PASSWORD` | Alamat & akun PBO untuk sanity test PBO |
+| **passed** | Sesuai harapan |
+| **skipped** | Tidak aman/bisa diotomasi, atau akun belum memenuhi syarat (alasan ada di laporan) |
+| **expected failure** | Test bertanda `bug` yang memang gagal (bug sudah tercatat) |
+| **failed** | Ada yang tidak sesuai: buka laporan HTML untuk error, screenshot, video, trace |
+
+---
+
+## 6. Variabel `.env` / `.env.prod`
+
+| Variabel | Fungsi |
+|---|---|
+| `BASE_URL` | Alamat aplikasi Optimark |
 | `USER_EMAIL` / `USER_PASSWORD` | Akun QA utama (wajib) |
-| `USER_B_EMAIL/PASSWORD` | Akun kedua, untuk test isolasi data (opsional) |
-| `NEW_USER_EMAIL/PASSWORD` | Akun yang BELUM onboarding, untuk seluruh test onboarding (di-skip tanpa ini) |
-| `HEADLESS` | `false` = browser tampil (default), `true` = tidak tampil |
-| `SLOW_MO` | Jeda tiap aksi (ms) supaya jalannya test mudah diikuti |
-| `GENERATE_TIMEOUT_MS` | Batas tunggu AI generate |
+| `USER_B_EMAIL/PASSWORD` | Akun kedua, test isolasi data (opsional) |
+| `NEW_USER_EMAIL/PASSWORD` | Akun yang belum onboarding (opsional) |
+| `PBO_URL` / `PBO_EMAIL` / `PBO_PASSWORD` | Akun PBO untuk sanity PBO |
+| `HEADLESS` | `false` = browser tampil, `true` = tidak tampil |
+| `SLOW_MO` | Jeda tiap aksi (ms); `0` = paling cepat |
+| `DEFAULT_TIMEOUT_MS` / `GENERATE_TIMEOUT_MS` | Batas tunggu aksi biasa / proses AI |
+| `PROD_CHROME_CDP` | (prod) alamat Chrome asli dari `npm run prod:chrome`, mis. `http://127.0.0.1:9222` |
+| `PROD_EXTRA_HEADERS` | (prod) header pengecualian Cloudflare dari DevOps |
+
+**Variabel opsional saat menjalankan** (ditulis di depan perintah, mis. `npx cross-env INCLUDE=all ...`):
+
+| Variabel | Fungsi |
+|---|---|
+| `INCLUDE` | E2E / sanity staging / UI: `tokens`, `destructive`, atau `all` (sudah dipakai script `test:tokens`, dll.) |
+| `PROD_INCLUDE` | Flow positif prod: `tokens`, `destructive`, atau `all` (sudah dipakai script `test:prod:positive:*`) |
+| `SKIP_PROD_PREFLIGHT` | `true` = lewati cek Cloudflare di awal run prod |
+| `CF_MANUAL_TIMEOUT_SEC` | Batas tunggu centang Cloudflare manual (detik, default 180) |
+| `PROD_CHROME_PORT` / `CHROME_PATH` | Port & lokasi Chrome untuk `npm run prod:chrome` (default 9222 / lokasi standar) |
+| `STRICT_LANGUAGE` | UI checking: `true` = teks wajib Bahasa Indonesia seperti desain |
+| `APP_LOCALE` | UI checking Brand Hub: bahasa aplikasi (`id` default, atau `en`) |
+| `IG_REF_URL` | UI checking Image Generator: uji test terhadap artifact desain lokal (lihat README ui-checking) |
+
+`TEST_ENV` (`staging`/`prod`) sudah diatur oleh setiap script npm.
+
+---
 
 ## 7. Catatan penting
 
-- **Cloudflare di staging**: domain `staging-app.optimark.ai` memblokir browser otomatis di sebagian
-  permintaan (login dan navigasi bisa dibalas 403). Kalau test gagal di langkah login/navigasi dengan
-  halaman "blocked" atau menggantung, minta tim Optimark mengizinkan IP/mesin test.
-- **Mailsac** dipakai untuk membaca email verifikasi dan reset password. Inbox-nya **publik**, jangan
-  pernah memakai data asli di sana.
-- **Akun dummy** untuk test register/reset dibuat otomatis dan disimpan di `auth/new-account.json`
-  (dihapus otomatis di awal setiap run).
+- **Mailsac** dipakai untuk membaca email verifikasi & reset password. Inbox-nya **publik**: jangan pakai data asli.
+- **Akun dummy** untuk test register/reset dibuat otomatis (`auth/new-account.json`, direset di awal run).
+- **Data uji** yang dibuat test diberi awalan `QA` dan dihapus lagi di akhir test bila memungkinkan.

@@ -1,7 +1,7 @@
 /**
- * Konfigurasi Playwright KHUSUS pengecekan UI/UX (folder tests/ui-compare/).
+ * Konfigurasi Playwright KHUSUS pengecekan UI/UX (folder tests/staging/ui-checking/).
  *
- * Terpisah dari playwright.config.ts (yang untuk test E2E di folder tests/e2e/) karena ini bukan test alur
+ * Terpisah dari playwright.config.ts (yang untuk test E2E di folder tests/staging/e2e/) karena ini bukan test alur
  * pengguna, melainkan membandingkan tampilan staging dengan desain Figma.
  *
  * Cara menjalankan:
@@ -21,7 +21,7 @@ const include = (process.env.INCLUDE ?? '').toLowerCase();
 const runDestructive = include === 'destructive' || include === 'all';
 
 export default defineConfig({
-  testDir: './tests', // membaca folder cek UI saja (lihat testMatch), bukan tests/e2e
+  testDir: './tests/staging', // membaca folder cek UI saja (lihat testMatch), bukan tests/staging/e2e
   testMatch: ['ui-compare/**/*.spec.ts', 'ui-checking/**/*.spec.ts'],
   grepInvert: runDestructive ? undefined : /@destructive/,
   globalSetup: './src/config/global-setup.ts',
@@ -30,8 +30,8 @@ export default defineConfig({
   retries: 0,
   timeout: 2 * 60_000,
   expect: { timeout: env.defaultTimeoutMs },
-  reporter: [['list'], ['html', { outputFolder: 'playwright-report-ui', open: 'never' }]],
-  outputDir: 'test-results-ui', // hasil terpisah dari test E2E
+  reporter: [['list'], ['html', { outputFolder: 'reports/ui-checking/html', open: 'never' }]],
+  outputDir: 'reports/ui-checking/results', // hasil terpisah dari test E2E
   use: {
     baseURL: env.baseUrl,
     headless: env.headless,
