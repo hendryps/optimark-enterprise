@@ -22,8 +22,7 @@ Config: `playwright.prod.config.ts` · akun dari `.env.prod` · helper bersama: 
 ## Cara menjalankan
 
 ```bash
-npm run prod:chrome                 # 1. buka Chrome asli, centang Cloudflare, biarkan terbuka
-npm run test:prod:positive:all      # 2. semua test (17)
+npm run test:prod:positive:all      # semua test (17); Chrome asli dibuka otomatis, centang Cloudflare kalau diminta
 npm run test:prod:positive          #    atau hanya test aman (DSB-01, BRH-01, TLS-01)
 npm run report:prod:positive        # laporan HTML
 ```

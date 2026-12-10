@@ -14,8 +14,7 @@ disalin ke kolom *Status Before / Status After*.
 ## Cara menjalankan
 
 ```bash
-npm run prod:chrome                  # buka Chrome asli, centang Cloudflare, biarkan terbuka
-npm run test:sanity:prod             # Optimark + PBO
+npm run test:sanity:prod             # Optimark + PBO (Chrome asli dibuka otomatis, centang Cloudflare kalau diminta)
 npm run test:sanity:prod:optimark    # Optimark saja
 npm run test:sanity:prod:pbo         # PBO saja
 npm run test:sanity:prod -- --grep @high     # hanya prioritas High

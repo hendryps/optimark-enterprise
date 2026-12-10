@@ -33,13 +33,9 @@ copy .env.prod.example .env.prod   # PROD (opsional): isi akun prod
 
 ### Khusus PROD: lolos Cloudflare
 
-`app.optimark.ai` memblokir browser otomatis. Sebelum menjalankan test prod:
-
-```bash
-npm run prod:chrome    # buka Chrome asli, centang "Verify you are human", biarkan jendela terbuka
-```
-
-Test lalu menumpang ke Chrome itu (diatur `PROD_CHROME_CDP` di `.env.prod`). Solusi permanen: minta DevOps
+`app.optimark.ai` memblokir browser otomatis, jadi test prod menumpang ke **Chrome asli** (diatur
+`PROD_CHROME_CDP` di `.env.prod`). Kalau Chrome itu belum terbuka, test membukanya otomatis; centang
+"Verify you are human" sekali kalau diminta, dan biarkan jendelanya terbuka. (`npm run prod:chrome` = buka manual.) Solusi permanen: minta DevOps
 membuat pengecualian WAF lalu isi `PROD_EXTRA_HEADERS` (lihat `src/config/prod-access.ts`).
 
 ---

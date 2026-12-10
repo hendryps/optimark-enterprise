@@ -9,13 +9,16 @@ Semua test yang ditembakkan ke **prod**. Akun dibaca dari **`.env.prod`** (salin
 
 ## Langkah wajib: lolos Cloudflare
 
-`app.optimark.ai` memblokir browser otomatis. Setiap kali mau menjalankan test prod:
+`app.optimark.ai` memblokir browser otomatis, jadi test prod memakai **Chrome asli** (port 9222).
+Cukup jalankan test-nya. Kalau Chrome itu belum terbuka, test **membukanya otomatis**:
 
 ```bash
-npm run prod:chrome     # 1. buka Chrome asli (port 9222)
-                        # 2. centang "Verify you are human" di jendela itu, biarkan tetap terbuka
-npm run test:prod:positive:all     # 3. jalankan test (atau npm run test:sanity:prod)
+npm run test:prod:positive:all     # atau npm run test:sanity:prod
 ```
+
+Kalau muncul "Verify you are human" di jendela Chrome, centang sekali, lalu test lanjut sendiri.
+Biarkan jendela Chrome itu tetap terbuka supaya run berikutnya langsung jalan.
+(`npm run prod:chrome` tetap bisa dipakai untuk membuka Chrome-nya lebih dulu secara manual.)
 
 Syarat di `.env.prod`: `PROD_CHROME_CDP=http://127.0.0.1:9222`.
 Tanpa itu, minta DevOps membuat pengecualian WAF lalu isi `PROD_EXTRA_HEADERS` (lihat `src/config/prod-access.ts`).
