@@ -5,7 +5,7 @@ Semua test yang ditembakkan ke **prod**. Akun dibaca dari **`.env.prod`** (salin
 | Folder | Isi | Perintah | Panduan |
 |---|---|---|---|
 | `positive/` | Flow positif: semua fitur utama jalan (17 test; 3 test aman di run default) | `npm run test:prod:positive:all` | [positive/README.md](positive/README.md) |
-| `sanity/` | Sanity before/after deploy, Optimark 43 + PBO 38 (81 test, semua aman) | `npm run test:sanity:prod` | [sanity/README.md](sanity/README.md) |
+| `sanity/` | Sanity before/after deploy, Optimark 43 + PBO 38 (81 test, semua aman) | `npm run test:prod:sanity` | [sanity/README.md](sanity/README.md) |
 
 ## Langkah wajib: lolos Cloudflare
 
@@ -13,7 +13,7 @@ Semua test yang ditembakkan ke **prod**. Akun dibaca dari **`.env.prod`** (salin
 Cukup jalankan test-nya. Kalau Chrome itu belum terbuka, test **membukanya otomatis**:
 
 ```bash
-npm run test:prod:positive:all     # atau npm run test:sanity:prod
+npm run test:prod:positive:all  # atau npm run test:prod:sanity
 ```
 
 Kalau muncul "Verify you are human" di jendela Chrome, centang sekali, lalu test lanjut sendiri.
@@ -33,6 +33,6 @@ Tanpa itu, minta DevOps membuat pengecualian WAF lalu isi `PROD_EXTRA_HEADERS` (
 ## Laporan
 
 ```bash
-npm run report:prod:positive    # reports/positive-prod/html/
-npm run report:sanity:prod      # reports/sanity-prod/html/
+npm run report:prod:positive  # reports/prod-positive/html/
+npm run report:prod:sanity    # reports/prod-sanity/html/
 ```

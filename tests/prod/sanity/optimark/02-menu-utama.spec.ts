@@ -9,7 +9,7 @@ import { PERIODS, QUICK_ACCESS, type PeriodKey } from '../../../../src/pages/das
 import { MEDIA_CATEGORIES } from '../../../../src/pages/media-library-page';
 import { expectHealthy, trackConsoleErrors } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 // ==================================================================== Dashboard
 test.describe('Prod Optimark · Dashboard', () => {

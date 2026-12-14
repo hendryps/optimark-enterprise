@@ -7,7 +7,7 @@ import { ArticleGeneratorPage } from '../../../../src/pages/article-generator-pa
 import { BillingPage } from '../../../../src/pages/billing-page';
 import { expectHealthy } from '../../../../src/utils/sanity';
 import { firstInt, rx } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 /** Menu sidebar Optimark -> URL (sesuai SAN-071). */
 const SIDEBAR: [string, string][] = [

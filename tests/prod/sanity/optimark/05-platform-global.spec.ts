@@ -8,7 +8,7 @@
 import type { Page } from '@playwright/test';
 import { expectHealthy } from '../../../../src/utils/sanity';
 import { rx } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 /** Menu sidebar Optimark -> URL (sesuai SAN-071). */
 const SIDEBAR: [string, string][] = [

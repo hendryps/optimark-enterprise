@@ -7,7 +7,7 @@
  */
 import { expectHealthy, pick } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 const id = stamp();
 

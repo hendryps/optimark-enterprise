@@ -7,7 +7,7 @@
  *  - membandingkan hasilnya dengan angka dari design-spec.ts.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
-import { escapeRegex } from '../../../src/utils/text';
+import { escapeRegex } from '../utils/text';
 import { STRICT_LANGUAGE, type Label } from './design-spec';
 
 // ------------------------------------------------------------------ teks / label

@@ -32,7 +32,7 @@ Test untuk bagian ini ditandai **(P)**: nilainya bisa berubah, jangan dikunci ke
 
 ## Daftar test case
 
-Prioritas: **H** = tinggi, **M** = sedang, **L** = rendah. Tipe: **Auto** = bisa diotomasi tanpa token, **Token** = memakai saldo (hanya jalan dengan `npm run test:tokens`), **Manual** = butuh data/akun khusus.
+Prioritas: **H** = tinggi, **M** = sedang, **L** = rendah. Tipe: **Auto** = bisa diotomasi tanpa token, **Token** = memakai saldo (hanya jalan dengan `npm run test:staging:e2e:tokens`), **Manual** = butuh data/akun khusus.
 
 ### A. Akses dan tampilan halaman
 
@@ -163,7 +163,7 @@ Prioritas: **H** = tinggi, **M** = sedang, **L** = rendah. Tipe: **Auto** = bisa
 ## Ringkasan
 
 - Total **71** test case: Auto 48 (tanpa token), Token 20, Manual 3.
-- Test **Token** sengaja hanya jalan dengan `npm run test:tokens -- tests/staging/e2e/image-generator`, sama seperti spec sekarang.
+- Test **Token** sengaja hanya jalan dengan `npm run test:staging:e2e:tokens -- tests/staging/e2e/image-generator`, sama seperti spec sekarang.
 
 ## Pemetaan ke IMG lama (untuk update [test-id-mapping.csv](test-id-mapping.csv))
 

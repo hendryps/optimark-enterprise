@@ -13,12 +13,12 @@ Page object: [my-website-page.ts](../src/pages/my-website-page.ts), [website-bui
 | Negatif | 43 |
 | End-to-end | 6 |
 | Ditandai bug (diharapkan gagal sampai diperbaiki) | 16 |
-| Ikut `npm test` (aman, tidak membuat data) | 33 |
-| Butuh `npm run test:destructive` (membuat website, dihapus lagi otomatis) | 79 (3 di antaranya juga tokens) |
-| Butuh `npm run test:tokens` (memanggil AI) | 3 |
+| Ikut `npm run test:staging:e2e` (aman, tidak membuat data) | 33 |
+| Butuh `npm run test:staging:e2e:destructive` (membuat website, dihapus lagi otomatis) | 79 (3 di antaranya juga tokens) |
+| Butuh `npm run test:staging:e2e:tokens` (memanggil AI) | 3 |
 
 Kolom **Tipe**: **P** = positif, **N** = negatif, **E2E** = end-to-end.
-Kolom **Run**: **Aman** = ikut `npm test`, **D** = destructive, **T** = tokens, **Bug** = bug yang ditemukan (test diharapkan gagal).
+Kolom **Run**: **Aman** = ikut `npm run test:staging:e2e`, **D** = destructive, **T** = tokens, **Bug** = bug yang ditemukan (test diharapkan gagal).
 
 ## Pemetaan flowchart ke grup test
 
@@ -267,8 +267,8 @@ Catatan tambahan (bukan test terpisah): Save settings, Save navigation, Save tok
 ## Cara menjalankan
 
 ```powershell
-npx playwright test tests/staging/e2e/my-website                         # 33 test aman
-$env:INCLUDE='destructive'; npx playwright test tests/staging/e2e/my-website   # + test yang membuat website (dihapus otomatis)
-$env:INCLUDE='all'; npx playwright test tests/staging/e2e/my-website           # semua, termasuk AI (tokens)
-npx playwright test tests/staging/e2e/my-website --grep "WEB-26"         # satu test
+npm run test:staging:e2e -- tests/staging/e2e/my-website                  # 33 test aman
+npm run test:staging:e2e:destructive -- tests/staging/e2e/my-website # + test yang membuat website (dihapus otomatis)
+npm run test:staging:e2e:all -- tests/staging/e2e/my-website              # semua, termasuk AI (tokens)
+npm run test:staging:e2e -- tests/staging/e2e/my-website --grep "WEB-26"  # satu test
 ```

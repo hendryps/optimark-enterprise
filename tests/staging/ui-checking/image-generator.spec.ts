@@ -5,26 +5,26 @@
  *        Artifact menang atas Figma lama "[CA-OPT-DM] Image Generator". Staging sesuai artifact = lolos, selain itu = temuan.
  *        Breakpoint artifact: HP <= 640px, tablet 641-1024px, desktop >= 1025px.
  *
- * Sumber nilai desain: tests/staging/ui-compare/design-spec.ts (objek IMAGE_GEN). Desain berubah? Edit file itu saja.
+ * Sumber nilai desain: src/ui-compare/design-spec.ts (objek IMAGE_GEN). Desain berubah? Edit file itu saja.
  * Test fungsi (generate sungguhan, memakai token) ada di tests/staging/e2e/image-generator/.
  *
  * AMAN: tidak ada token yang terpakai dan tidak ada data yang disimpan. Tombol Generate TIDAK PERNAH diklik,
  *       template yang dipasang selalu dilepas lagi, dialog ditutup dengan Batal/Tutup/Escape.
  *
  * Bahasa: staging dibuka dengan cookie `locale=id` supaya teks bisa dicocokkan dengan artifact (Bahasa Indonesia).
- *         Ganti bahasa: APP_LOCALE=en npm run test:ui -- image-generator.spec.ts
+ *         Ganti bahasa: APP_LOCALE=en npm run test:staging:ui -- image-generator.spec.ts
  *
  * TAG: @auto-ui = cek UI otomatis tanpa data, @perlu-data-uji = butuh riwayat generate di akun QA.
  * Test bertanda `bug: ...` = selisih dengan artifact yang SUDAH terkonfirmasi di staging (sengaja diharapkan gagal).
  *
  * Jalankan:
- *   npm run test:ui -- image-generator.spec.ts
- *   npm run test:ui -- --grep "IGCK-17"
- *   npm run test:ui -- --grep "Image Generator H"      (grup H tablet/handphone saja)
+ *   npm run test:staging:ui -- image-generator.spec.ts
+ *   npm run test:staging:ui -- --grep "IGCK-17"
+ *   npm run test:staging:ui -- --grep "Image Generator H"      (grup H tablet/handphone saja)
  *
  * Cek kunci jawaban: test yang sama bisa dijalankan terhadap artifact-nya sendiri (semua harus lolos, termasuk
  * test bertanda bug). Simpan index.html + tokens/ + assets/ artifact ke satu folder, jalankan server lokal di folder
- * itu, lalu: IG_REF_URL=http://127.0.0.1:8765/index.html npm run test:ui -- image-generator.spec.ts
+ * itu, lalu: IG_REF_URL=http://127.0.0.1:8765/index.html npm run test:staging:ui -- image-generator.spec.ts
  *
  * CARA MEMBACA TEST (untuk QA junior)
  *   test("ID judul", async ({ ig }) => {
@@ -37,16 +37,16 @@
  *   - expect.soft(...)  = pengecekan yang tidak menghentikan test, jadi semua selisih tercatat sekaligus.
  *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
  *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
- *   - Angka dan teks desain diambil dari tests/staging/ui-compare/design-spec.ts, tidak ditulis langsung di test.
+ *   - Angka dan teks desain diambil dari src/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import { env } from '../../../src/config/env';
 import { test as base, expect, meta } from '../../../src/fixtures';
-import { IMAGE_GEN, TEMPLATE, type Label } from '../ui-compare/design-spec';
+import { IMAGE_GEN, TEMPLATE, type Label } from '../../../src/ui-compare/design-spec';
 import {
   auditLayout, expectDialogFits, expectTouchTargets, expectWithinScreen, VIEWPORTS,
-} from '../ui-compare/responsive-helpers';
-import { btn, exactRx, expectPx, expectWeight, isAscending, matchOrder, textRx, textsInOrder } from '../ui-compare/ui-helpers';
+} from '../../../src/ui-compare/responsive-helpers';
+import { btn, exactRx, expectPx, expectWeight, isAscending, matchOrder, textRx, textsInOrder } from '../../../src/ui-compare/ui-helpers';
 
 // =====================================================================================
 // Membuka halaman: staging (default) atau artifact (IG_REF_URL, untuk cek kunci jawaban)

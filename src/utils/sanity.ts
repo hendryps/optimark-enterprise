@@ -6,7 +6,7 @@
  * di sheet, prioritas sheet (High/Medium/Low) menjadi tag `@high` / `@medium` / `@low`:
  *
  *   test('SAN-001 Login dengan email & password valid', tc('High'), async ({ anon }) => { ... });
- *   npm run test:sanity:prod -- --grep @high   -> hanya test prioritas High
+ *   npm run test:prod:sanity -- --grep @high   -> hanya test prioritas High
  */
 import { expect, type Download, type Locator, type Page } from '@playwright/test';
 import fs from 'node:fs';

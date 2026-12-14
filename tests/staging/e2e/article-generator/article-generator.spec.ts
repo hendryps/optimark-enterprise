@@ -8,8 +8,8 @@
  *   -> panel kanan SEO / Version / History.
  *
  * Kondisi akun QA saat eksplorasi (23-11-2026): saldo token 0 dan History kosong. Karena itu:
- *   - test Brief/Outline/validasi/error jalan di `npm test` (outline gratis, tidak memotong token);
- *   - test yang butuh artikel jadi ditandai `tokens` dan hanya jalan lewat `npm run test:tokens`.
+ *   - test Brief/Outline/validasi/error jalan di `npm run test:staging:e2e` (outline gratis, tidak memotong token);
+ *   - test yang butuh artikel jadi ditandai `tokens` dan hanya jalan lewat `npm run test:staging:e2e:tokens`.
  *     Fixture `article` membuka artikel terakhir dari History (gratis) dan baru generate kalau History
  *     kosong, supaya tidak setiap test menghabiskan 5 token. Test di-skip kalau saldo < 5 dan History kosong.
  *   - error server/koneksi disimulasikan dengan `page.route` (mock), jadi tidak memotong token.
@@ -1708,7 +1708,7 @@ test.describe('Article Generator', () => {
 
     test('TC-AG-137 buka artikel dari History', async ({ articleGen: ag }) => {
       // Artikel terbuka di editor dengan versi terakhir.
-      test.skip(!(await ag.hasHistory()), 'History kosong: generate artikel dulu (npm run test:tokens)');
+      test.skip(!(await ag.hasHistory()), 'History kosong: generate artikel dulu (npm run test:staging:e2e:tokens)');
       const label = (await ag.historyItems.first().innerText()).split('\n')[0].trim();
       await ag.historyItems.first().click();
       await ag.waitArticle();

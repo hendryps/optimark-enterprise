@@ -7,10 +7,10 @@ Page object: [article-generator-page.ts](../src/pages/article-generator-page.ts)
 ID test di Playwright **sama persis** dengan kolom *Test Case ID* di sheet (`TC-AG-001` .. `TC-AG-138`):
 
 ```bash
-npx playwright test tests/staging/e2e/article-generator              # run aman (65 ID, tanpa token)
-npm run test:tokens -- tests/staging/e2e/article-generator            # + test yang generate artikel / Edit with AI
-npm run test:all -- tests/staging/e2e/article-generator               # + test Media Library (pindah/buat folder)
-npx playwright test -g "TC-AG-042"                            # satu test case
+npm run test:staging:e2e -- tests/staging/e2e/article-generator         # run aman (65 ID, tanpa token)
+npm run test:staging:e2e:tokens -- tests/staging/e2e/article-generator  # + test yang generate artikel / Edit with AI
+npm run test:staging:e2e:all -- tests/staging/e2e/article-generator     # + test Media Library (pindah/buat folder)
+npm run test:staging:e2e -- -g "TC-AG-042"                              # satu test case
 ```
 
 ## Ringkasan
@@ -18,11 +18,11 @@ npx playwright test -g "TC-AG-042"                            # satu test case
 | Hal | Jumlah |
 |---|---|
 | Total test case di sheet | **138** (semua punya test, TC-AG-007 dipecah jadi 768px dan 375px) |
-| Ikut `npm test` (aman, tidak memotong token) | 65 ID (56 aman + 9 bug) |
-| Butuh `npm run test:tokens` (generate artikel 5 token / Edit with AI 1 token) | 73 ID (6 di antaranya juga bug, 2 juga destructive) |
+| Ikut `npm run test:staging:e2e` (aman, tidak memotong token) | 65 ID (56 aman + 9 bug) |
+| Butuh `npm run test:staging:e2e:tokens` (generate artikel 5 token / Edit with AI 1 token) | 73 ID (6 di antaranya juga bug, 2 juga destructive) |
 | Ditandai bug (diharapkan gagal sampai diperbaiki) | 15 |
 
-Kolom **Tipe**: **P** = positif, **N** = negatif. Kolom **Run**: **Aman** = ikut `npm test`, **T** = tokens, **D** = destructive, **Bug** = bug diketahui (test diharapkan gagal), **mock API** = error server disimulasikan dengan `page.route`, sehingga tidak ada token yang terpotong.
+Kolom **Tipe**: **P** = positif, **N** = negatif. Kolom **Run**: **Aman** = ikut `npm run test:staging:e2e`, **T** = tokens, **D** = destructive, **Bug** = bug diketahui (test diharapkan gagal), **mock API** = error server disimulasikan dengan `page.route`, sehingga tidak ada token yang terpotong.
 
 ## Perilaku aplikasi yang dipelajari (dasar test)
 

@@ -1,10 +1,10 @@
 # Flow Positif — PROD
 
 Memastikan **setiap fitur utama jalan** di prod (flow positif saja, tanpa kasus negatif).
-Config: `playwright.prod.config.ts` · akun dari `.env.prod` · helper bersama: `src/utils/positive-flows.ts`.
+Config: `playwright.prod.positive.config.ts` · akun dari `.env.prod` · helper bersama: `src/utils/positive-flows.ts`.
 
-> Versi staging ada di [`tests/staging/positive/`](../../staging/positive/README.md) dengan isi file yang sama.
-> Kalau alur aplikasi berubah, ubah di **kedua** folder.
+> Isi test ada di [`src/positive/`](../../../src/positive/) dan dipakai bersama versi staging ([`tests/staging/positive/`](../../staging/positive/README.md)).
+> File `*.spec.ts` di folder ini hanya memanggilnya. Kalau alur aplikasi berubah, cukup ubah file di `src/positive/`.
 
 | File | ID | Yang diuji | PASS kalau | Token / data |
 |---|---|---|---|---|
@@ -22,9 +22,9 @@ Config: `playwright.prod.config.ts` · akun dari `.env.prod` · helper bersama: 
 ## Cara menjalankan
 
 ```bash
-npm run test:prod:positive:all      # semua test (17); Chrome asli dibuka otomatis, centang Cloudflare kalau diminta
-npm run test:prod:positive          #    atau hanya test aman (DSB-01, BRH-01, TLS-01)
-npm run report:prod:positive        # laporan HTML
+npm run test:prod:positive:all  # semua test (17); Chrome asli dibuka otomatis, centang Cloudflare kalau diminta
+npm run test:prod:positive      #    atau hanya test aman (DSB-01, BRH-01, TLS-01)
+npm run report:prod:positive    # laporan HTML
 ```
 
 Pilihan lain: `test:prod:positive:tokens` (+ test bertoken) · `test:prod:positive:destructive` (+ test ubah data).

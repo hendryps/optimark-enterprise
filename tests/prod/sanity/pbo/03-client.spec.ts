@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { expectDownload, expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 import type { PboPage } from '../../../../src/pages/pbo-page';
 
 const CLIENT_TABS = ['Ringkasan', 'Brand', 'Paket & Kuota', 'Tim & Akses', 'Konten', 'Konten AI', 'Pemakaian Token', 'Riwayat Audit'];

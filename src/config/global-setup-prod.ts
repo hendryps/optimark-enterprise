@@ -1,5 +1,5 @@
 /**
- * Global setup KHUSUS test prod (playwright.prod.config.ts dan playwright.sanity.config.ts saat TEST_ENV=prod):
+ * Global setup KHUSUS test prod (playwright.prod.positive.config.ts dan playwright.sanity.config.ts saat TEST_ENV=prod):
  * setup biasa + PREFLIGHT Cloudflare.
  *
  * Preflight membuka halaman login prod sekali di Chrome:
@@ -17,6 +17,7 @@ import globalSetup from './global-setup';
 import { connectProdChrome, PROD_CHROME_CDP } from './prod-chrome';
 import { applyProdAccess, CHALLENGE_TEXT, isCloudflareChallenge, CLOUDFLARE_STATE_FILE, passCloudflare, prodExtraHeaders, saveCloudflareCookies } from './prod-access';
 
+/** Kotak "Email or username" di halaman login (tanda halaman login sudah terbuka, bukan halaman Cloudflare). */
 function loginField(page: Page) {
   return page.getByRole('textbox', { name: /Email or username|Email atau username/i });
 }

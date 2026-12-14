@@ -64,7 +64,7 @@ export async function openSession(browser: Browser, options: SessionOptions = {}
   context.setDefaultNavigationTimeout(20_000); // staging kadang lambat memuat halaman
   const page = await context.newPage();
 
-  // Trace dan screenshot saat test gagal direkam otomatis oleh Playwright (lihat `use` di playwright.config.ts).
+  // Trace dan screenshot saat test gagal direkam otomatis oleh Playwright (lihat `use` di playwright.staging.e2e.config.ts).
   // Video dikelola di sini: file video baru lengkap setelah konteks ditutup. Kalau test GAGAL video
   // dilampirkan ke laporan HTML (dan tersimpan di reports/<suite>/results/); kalau lolos video dibuang.
   const close = async () => {

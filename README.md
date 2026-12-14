@@ -5,16 +5,72 @@ Setiap test punya **ID unik di judulnya** (mis. `DASH-10`, `IMG-01`) supaya muda
 
 ---
 
+## 0. Mulai di sini (QA baru)
+
+1. **Setup sekali** (bagian 2 di bawah): `npm install`, lalu isi akun di `.env`.
+2. **Lihat semua perintah**: ketik `npm run bantuan` di terminal. Keluar daftar perintah + penjelasannya.
+3. **Jalankan test pertama** (aman, tidak pakai token, tidak ubah data):
+   ```bash
+   npm run test:staging:e2e -- tests/staging/e2e/dashboard
+   ```
+4. **Lihat hasilnya**: `npm run report:staging:e2e` (laporan HTML: error, screenshot, video).
+5. **Baca satu file test**, misalnya `tests/staging/e2e/dashboard/dashboard.spec.ts`. Setiap file diawali komentar
+   yang menjelaskan isinya. Lalu lihat page object-nya di `src/pages/dashboard-page.ts`.
+
+### Pola nama: `<lingkungan>` lalu `<suite>`
+
+Semua nama mengikuti pola yang sama, jadi cukup tahu **lingkungannya** (staging / prod) dan **suite-nya**:
+
+| | Pola | Contoh |
+|---|---|---|
+| Folder test | `tests/<lingkungan>/<suite>/` | `tests/staging/e2e/` |
+| Perintah test | `npm run test:<lingkungan>:<suite>` | `npm run test:staging:e2e` |
+| Perintah laporan | `npm run report:<lingkungan>:<suite>` | `npm run report:staging:e2e` |
+| Folder laporan | `reports/<lingkungan>-<suite>/` | `reports/staging-e2e/` |
+| File config | `playwright.<lingkungan>.<suite>.config.ts` | `playwright.staging.e2e.config.ts` |
+
+(Satu pengecualian: `playwright.sanity.config.ts` dipakai staging DAN prod; lingkungannya diatur oleh perintah npm.)
+
+> Jangan jalankan `npx playwright test` langsung: perintah itu sengaja dihentikan (lihat `playwright.config.ts`)
+> karena tidak jelas test mana dan lingkungan mana yang dijalankan. Selalu lewat `npm run ...`.
+
+---
+
 ## 1. Pilih suite yang mau dijalankan
 
-| Suite | Untuk apa | Lingkungan | Perintah | Panduan |
+| Suite | Untuk apa | Staging | Prod | Panduan |
 |---|---|---|---|---|
-| **E2E** | Test lengkap per menu (positif & negatif) | staging | `npm test` | [staging/e2e](tests/staging/e2e/README.md) |
-| **Flow positif** | Memastikan semua fitur utama **jalan** (generate sampai jadi, CRUD, top-up) | staging & prod | `npm run test:staging:positive` · `npm run test:prod:positive:all` | [staging](tests/staging/positive/README.md) · [prod](tests/prod/positive/README.md) |
-| **Sanity** | Checklist before/after deploy dari Google Sheet (Optimark + PBO) | staging & prod | `npm run test:sanity:staging` · `npm run test:sanity:prod` | [staging](tests/staging/sanity/README.md) · [prod](tests/prod/sanity/README.md) |
-| **UI checking** | Tampilan vs desain, termasuk tablet & HP | staging | `npm run test:ui` | [tests/staging/ui-checking/README.md](tests/staging/ui-checking/README.md) |
+| **E2E** | Test lengkap per menu (positif & negatif) | `npm run test:staging:e2e` | – | [staging/e2e](tests/staging/e2e/README.md) |
+| **Flow positif** | Semua fitur utama **jalan** (generate sampai jadi, CRUD, top-up) | `npm run test:staging:positive` | `npm run test:prod:positive:all` | [staging](tests/staging/positive/README.md) · [prod](tests/prod/positive/README.md) |
+| **Sanity** | Checklist before/after deploy dari Google Sheet (Optimark + PBO) | `npm run test:staging:sanity` | `npm run test:prod:sanity` | [staging](tests/staging/sanity/README.md) · [prod](tests/prod/sanity/README.md) |
+| **UI checking** | Tampilan vs desain, termasuk tablet & HP | `npm run test:staging:ui` | – | [ui-checking](tests/staging/ui-checking/README.md) |
 
-Laporan HTML: `npm run report` · `report:staging:positive` · `report:prod:positive` · `report:sanity:staging` · `report:sanity:prod` · `report:ui`
+Laporan HTML: ganti `test:` menjadi `report:`, mis. `npm run report:staging:sanity`.
+
+### Menjalankan sebagian test (manual di terminal)
+
+Semua yang ditulis **setelah `--`** diteruskan ke Playwright:
+
+```bash
+npm run test:staging:e2e -- --grep "DASH-10"             # satu test berdasarkan ID di judulnya
+npm run test:staging:e2e -- tests/staging/e2e/dashboard  # satu menu / folder
+npm run test:staging:sanity -- --grep @high              # hanya prioritas High
+npm run test:staging:e2e -- --list                       # lihat daftar test tanpa menjalankannya
+npm run test:staging:e2e -- --ui                         # mode UI interaktif (debugging)
+npm run test:staging:e2e -- --headed                     # paksa browser tampil
+npm run typecheck                                        # cek kesalahan TypeScript tanpa menjalankan test
+```
+
+### Membaca output terminal
+
+```
+  ✓  12 [chrome] › dashboard/dashboard.spec.ts:40:3 › DASH-01 akses dashboard (8.1s)    <- lolos
+  ✘  13 [chrome] › dashboard/dashboard.spec.ts:55:3 › DASH-02 ... (10.2s)               <- gagal (atau bug diketahui)
+  -  14 [chrome] › dashboard/dashboard.spec.ts:70:3 › DASH-03 ...                       <- dilewati (skip)
+```
+
+Ringkasan di akhir: `passed` / `failed` / `skipped`. Detail kegagalan (screenshot, video, trace) ada di laporan HTML.
+Lokasi test flow positif tampil sebagai `src/positive/...` karena di situlah isi test-nya ditulis.
 
 ---
 
@@ -24,8 +80,8 @@ Butuh **Node.js 20+** dan **Google Chrome**.
 
 ```bash
 npm install
-copy .env.example .env             # STAGING: isi USER_EMAIL / USER_PASSWORD
-copy .env.prod.example .env.prod   # PROD (opsional): isi akun prod
+copy .env.example .env            # STAGING: isi USER_EMAIL / USER_PASSWORD
+copy .env.prod.example .env.prod  # PROD (opsional): isi akun prod
 ```
 
 > Password yang memuat `#` boleh ditulis apa adanya; lebih aman tetap diberi kutip: `USER_PASSWORD="Abc12##"`.
@@ -42,55 +98,67 @@ membuat pengecualian WAF lalu isi `PROD_EXTRA_HEADERS` (lihat `src/config/prod-a
 
 ## 3. Struktur folder
 
-Test dibagi per **lingkungan**: semua yang ke prod ada di `tests/prod/`, semua yang ke staging ada di `tests/staging/`.
+Aturan utamanya: **`tests/` hanya berisi skenario test**, **`src/` berisi kode bersama** (locator, login, helper).
+Test dibagi per **lingkungan**: semua yang ke prod di `tests/prod/`, semua yang ke staging di `tests/staging/`.
 Setiap folder punya README sendiri (mulai dari [tests/README.md](tests/README.md)).
 
 ```
-tests/
+tests/                    SKENARIO TEST
 ├── prod/                 PROD (app.optimark.ai) · akun .env.prod
-│   ├── positive/         flow positif
+│   ├── positive/         flow positif (memanggil src/positive/)
 │   └── sanity/           sanity (optimark/, pbo/)
 └── staging/              STAGING (staging-app.optimark.ai) · akun .env
     ├── e2e/<menu>/       E2E per menu
-    ├── positive/         flow positif
+    ├── positive/         flow positif (memanggil src/positive/)
     ├── sanity/           sanity (optimark/, pbo/)
-    ├── ui-checking/      tampilan vs desain
-    └── ui-compare/       data desain & helper UI (bukan test)
+    └── ui-checking/      tampilan vs desain
 
-src/                      (penjelasan per file: src/README.md)
+src/                      KODE BERSAMA (penjelasan per file: src/README.md)
+├── config/               baca .env/.env.prod, global setup, akses prod (Cloudflare)
+├── fixtures/             fixture: login, halaman siap pakai, kondisi akun, Mailsac, PBO
 ├── pages/                page object: locator & langkah per halaman
-├── fixtures/             fixture: login, halaman siap pakai, kondisi akun, Mailsac
-├── utils/                helper (teks 2 bahasa, meta(), Mailsac, file contoh, flow positif, sanity)
-└── config/               baca .env/.env.prod, global setup, akses prod (Cloudflare)
+├── positive/             isi test flow positif (dipakai staging & prod)
+├── ui-compare/           nilai desain + helper untuk UI checking
+└── utils/                helper (teks 2 bahasa, meta(), Mailsac, file contoh, flow positif, sanity)
 
-scripts/open-prod-chrome.mjs   buka Chrome asli untuk test prod (npm run prod:chrome)
-docs/                          daftar test case per fitur + pemetaan ID lama -> baru (docs/README.md)
-test-data/                     file uji (gambar, video); prod-assets/ untuk aset template (opsional)
+playwright.*.config.ts    satu config per lingkungan + suite (tabel di bawah)
+scripts/                  bantuan.mjs (npm run bantuan), open-prod-chrome.mjs (npm run prod:chrome)
+docs/                     daftar test case per fitur + pemetaan ID lama -> baru (docs/README.md)
+test-data/                file uji (gambar, video); prod-assets/ untuk aset template (opsional)
+reports/                  hasil run (laporan HTML, screenshot, video); tidak di-commit
 ```
 
 | Config | Folder test | Akun |
 |---|---|---|
-| `playwright.config.ts` | `tests/staging/e2e/` | `.env` |
-| `playwright.positive.staging.config.ts` | `tests/staging/positive/` | `.env` |
-| `playwright.prod.config.ts` | `tests/prod/positive/` | `.env.prod` |
+| `playwright.staging.e2e.config.ts` | `tests/staging/e2e/` | `.env` |
+| `playwright.staging.positive.config.ts` | `tests/staging/positive/` | `.env` |
+| `playwright.staging.ui.config.ts` | `tests/staging/ui-checking/` | `.env` |
+| `playwright.prod.positive.config.ts` | `tests/prod/positive/` | `.env.prod` |
 | `playwright.sanity.config.ts` | `tests/staging/sanity/` atau `tests/prod/sanity/` | `.env` / `.env.prod` |
-| `playwright.ui.config.ts` | `tests/staging/ui-checking/` | `.env` |
+| `playwright.config.ts` | – (penjaga: menghentikan `npx playwright test` tanpa config) | – |
+
+### Nama lama → baru (per 2026-12-14)
+
+| Dulu | Sekarang |
+|---|---|
+| `npm test` | `npm run test:staging:e2e` (`npm test` sekarang menampilkan bantuan) |
+| `npm run test:tokens` / `test:destructive` / `test:all` | `npm run test:staging:e2e:tokens` / `:destructive` / `:all` |
+| `npm run test:ui` | `npm run test:staging:ui` |
+| `npm run test:sanity:staging` / `test:sanity:prod` | `npm run test:staging:sanity` / `test:prod:sanity` |
+| `npm run report` / `report:ui` / `report:sanity:staging` | `npm run report:staging:e2e` / `report:staging:ui` / `report:staging:sanity` |
+| `npm run test:headless` | isi `HEADLESS=true` di `.env` |
+| `tests/staging/ui-compare/` | `src/ui-compare/` |
+| `src/fixtures/sanity` | `src/fixtures` (satu pintu masuk untuk semua test) |
 
 ---
 
 ## 4. Suite E2E (staging)
 
 ```bash
-npm test                         # run aman: tanpa test yang memakai token / mengubah data
-npm run test:tokens              # + test yang MEMAKAI TOKEN asli
-npm run test:destructive         # + test yang MENYIMPAN/MENGHAPUS data
-npm run test:all                 # semuanya
-npm run test:headless            # tanpa menampilkan browser
-
-npx playwright test tests/staging/e2e/dashboard        # satu menu
-npx playwright test -g "DASH-10"               # satu test berdasarkan ID
-npx playwright test --ui                       # mode UI interaktif (debugging)
-npm run typecheck                              # cek kesalahan TypeScript
+npm run test:staging:e2e              # run aman: tanpa test yang memakai token / mengubah data
+npm run test:staging:e2e:tokens       # + test yang MEMAKAI TOKEN asli
+npm run test:staging:e2e:destructive  # + test yang MENYIMPAN/MENGHAPUS data
+npm run test:staging:e2e:all          # semuanya
 ```
 
 Test berjalan **satu per satu** (akun QA dipakai bersama + rate limit server).
@@ -100,7 +168,7 @@ Test berjalan **satu per satu** (akun QA dipakai bersama + rate limit server).
 Satu test = satu skenario, pola **ARRANGE → ACT → ASSERT**:
 
 ```ts
-import { expect, meta, test } from '../../src/fixtures';
+import { expect, meta, test } from '../../../../src/fixtures';   // dari tests/staging/e2e/<menu>/
 
 test('BILL-04 View plans tersedia', async ({ billing }) => {
   await expect(billing.viewPlansButton).toBeVisible();   // fixture `billing` sudah login & membuka Billing
@@ -149,7 +217,7 @@ test('MEDIA-12 upload', meta({ destructive: true }), async ({ mediaLibrary, file
 
 | Variabel | Fungsi |
 |---|---|
-| `INCLUDE` | E2E / sanity staging / UI: `tokens`, `destructive`, atau `all` (sudah dipakai script `test:tokens`, dll.) |
+| `INCLUDE` | E2E / sanity staging / UI: `tokens`, `destructive`, atau `all` (sudah dipakai script `test:staging:e2e:tokens`, dll.) |
 | `PROD_INCLUDE` | Flow positif prod: `tokens`, `destructive`, atau `all` (sudah dipakai script `test:prod:positive:*`) |
 | `SKIP_PROD_PREFLIGHT` | `true` = lewati cek Cloudflare di awal run prod |
 | `CF_MANUAL_TIMEOUT_SEC` | Batas tunggu centang Cloudflare manual (detik, default 180) |

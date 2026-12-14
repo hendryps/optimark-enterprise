@@ -8,7 +8,7 @@
 import { DashboardPage } from '../../../../src/pages/dashboard-page';
 import { RESET_SUBJECT } from '../../../../src/utils/new-account';
 import { rx } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 /** Test password (password salah bisa mengunci akun, reset password) dimatikan sementara. */
 const SKIP_PASSWORD = 'Sementara di-skip: test password dinonaktifkan dulu (akun QA prod ter-lock). Aktifkan lagi setelah akun diganti.';

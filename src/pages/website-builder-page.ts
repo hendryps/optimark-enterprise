@@ -57,18 +57,22 @@ export class WebsiteBuilderPage extends BasePage {
     return this.buttonExact('Preview');
   }
 
+  /** Tombol "Publish" (website belum pernah dipublikasikan). */
   get publishButton(): Locator {
     return this.buttonExact('Publish');
   }
 
+  /** Tombol "Publish changes" (website sudah live, ada perubahan baru). */
   get publishChangesButton(): Locator {
     return this.page.getByRole('button', { name: /Publish changes/ });
   }
 
+  /** Tombol "Unpublish" (menurunkan website dari internet). */
   get unpublishButton(): Locator {
     return this.buttonExact('Unpublish');
   }
 
+  /** Link "View live site" (membuka website yang sudah live). */
   get viewLiveLink(): Locator {
     return this.page.getByRole('link', { name: /View live site/ });
   }
@@ -93,6 +97,7 @@ export class WebsiteBuilderPage extends BasePage {
     return this.buttonExact(name);
   }
 
+  /** Buka salah satu panel alat di builder (klik ikonnya). */
   async openTool(name: StudioTool): Promise<void> {
     await this.tool(name).click();
   }
@@ -102,22 +107,27 @@ export class WebsiteBuilderPage extends BasePage {
     return this.buttonExact('Undo');
   }
 
+  /** Tombol "Redo" (ulangi perubahan yang dibatalkan). */
   get redoButton(): Locator {
     return this.buttonExact('Redo');
   }
 
+  /** Tombol "Zoom in" kanvas. */
   get zoomInButton(): Locator {
     return this.buttonExact('Zoom in');
   }
 
+  /** Tombol "Zoom out" kanvas. */
   get zoomOutButton(): Locator {
     return this.buttonExact('Zoom out');
   }
 
+  /** Tombol "Reset zoom" kanvas. */
   get resetZoomButton(): Locator {
     return this.buttonExact('Reset zoom');
   }
 
+  /** Teks "Autosaved" (tanda perubahan tersimpan otomatis). */
   get autosaved(): Locator {
     return this.page.getByText(/Autosaved/);
   }
@@ -218,10 +228,12 @@ export class WebsiteBuilderPage extends BasePage {
     return this.page.getByPlaceholder('(homepage)');
   }
 
+  /** Kotak "SEO title" halaman. */
   get seoTitle(): Locator {
     return this.page.getByPlaceholder('Page title for search results');
   }
 
+  /** Kotak "Meta description" halaman. */
   get metaDescription(): Locator {
     return this.page.getByPlaceholder('Summary shown in search results');
   }
@@ -231,22 +243,27 @@ export class WebsiteBuilderPage extends BasePage {
     return this.page.getByPlaceholder('https://...').first();
   }
 
+  /** Tombol "Save settings". */
   get saveSettingsButton(): Locator {
     return this.buttonExact('Save settings');
   }
 
+  /** Tombol "Add link" di pengaturan navigasi. */
   get addLinkButton(): Locator {
     return this.buttonExact('Add link');
   }
 
+  /** Kotak label link navigasi. */
   get navLabel(): Locator {
     return this.page.getByPlaceholder('Label');
   }
 
+  /** Kotak alamat link navigasi ("/path" atau "https://..."). */
   get navPath(): Locator {
     return this.page.getByPlaceholder('/path or https://...');
   }
 
+  /** Tombol "Save navigation". */
   get saveNavigationButton(): Locator {
     return this.buttonExact('Save navigation');
   }
@@ -272,6 +289,7 @@ export class WebsiteBuilderPage extends BasePage {
     return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: 'Merriweather' }) }).nth(index);
   }
 
+  /** Dropdown jarak antar elemen (opsi Compact / Spacious, dll.). */
   get spacingSelect(): Locator {
     return this.page.locator('select').filter({ has: this.page.locator('option', { hasText: 'Spacious' }) }).first();
   }
@@ -281,6 +299,7 @@ export class WebsiteBuilderPage extends BasePage {
     return this.buttonExact('Reset').nth(index);
   }
 
+  /** Tombol "Save tokens" (menyimpan warna/jarak desain). */
   get saveTokensButton(): Locator {
     return this.buttonExact('Save tokens');
   }
@@ -291,18 +310,22 @@ export class WebsiteBuilderPage extends BasePage {
     return this.page.locator('input[type=file][accept="image/*"]').first();
   }
 
+  /** Kotak perintah untuk AI ("Describe the page or section you want..."). */
   get aiPrompt(): Locator {
     return this.page.getByPlaceholder(/Describe the page or section you want/);
   }
 
+  /** Tombol "Draft page sections" (AI membuat beberapa section sekaligus). */
   get draftSectionsButton(): Locator {
     return this.buttonExact('Draft page sections');
   }
 
+  /** Tombol "Add one AI section" (AI menambah satu section). */
   get addAiSectionButton(): Locator {
     return this.buttonExact('Add one AI section');
   }
 
+  /** Tombol "Rewrite selected section" (AI menulis ulang section terpilih). */
   get rewriteSectionButton(): Locator {
     return this.buttonExact('Rewrite selected section');
   }

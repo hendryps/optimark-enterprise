@@ -1,7 +1,7 @@
 # E2E — test lengkap per menu (STAGING)
 
 Satu folder = satu menu aplikasi. Setiap test punya **ID di awal judul** (mis. `DASH-10`) yang sama dengan Google Sheet
-(pemetaan ID lama → baru: `docs/test-id-mapping.csv`). Config: `playwright.config.ts`, akun dari `.env`. Total 696 test (486 ikut run default `npm test`).
+(pemetaan ID lama → baru: `docs/test-id-mapping.csv`). Config: `playwright.staging.e2e.config.ts`, akun dari `.env`. Total 696 test (486 ikut run default `npm run test:staging:e2e`).
 
 | Folder | File | ID test | Daftar test case |
 |---|---|---|---|
@@ -23,13 +23,13 @@ Satu folder = satu menu aplikasi. Setiap test punya **ID di awal judul** (mis. `
 ## Cara menjalankan
 
 ```bash
-npm test                                         # run aman (tanpa token & tanpa ubah data)
-npm run test:tokens                              # + test yang memakai token AI asli
-npm run test:destructive                         # + test yang menyimpan/menghapus data
-npm run test:all                                 # semuanya
-npx playwright test tests/staging/e2e/dashboard  # satu menu
-npx playwright test -g "DASH-10"                 # satu test
-npm run report                                   # laporan HTML
+npm run test:staging:e2e                                 # run aman (tanpa token & tanpa ubah data)
+npm run test:staging:e2e:tokens                          # + test yang memakai token AI asli
+npm run test:staging:e2e:destructive                     # + test yang menyimpan/menghapus data
+npm run test:staging:e2e:all                             # semuanya
+npm run test:staging:e2e -- tests/staging/e2e/dashboard  # satu menu
+npm run test:staging:e2e -- -g "DASH-10"                 # satu test
+npm run report:staging:e2e                               # laporan HTML
 ```
 
 ## Tanda khusus di test
@@ -38,8 +38,8 @@ npm run report                                   # laporan HTML
 |---|---|
 | `meta({ skip: '...' })` | Belum bisa diotomasi, dilewati dengan alasan |
 | `meta({ bug: '...' })` | Bug sudah diketahui: test **diharapkan gagal**. Kalau tiba-tiba lolos, bug sudah diperbaiki → hapus tandanya |
-| `meta({ tokens: true })` | Memakai token AI asli → hanya ikut `test:tokens` / `test:all` |
-| `meta({ destructive: true })` | Menyimpan/menghapus data → hanya ikut `test:destructive` / `test:all` |
+| `meta({ tokens: true })` | Memakai token AI asli → hanya ikut `test:staging:e2e:tokens` / `test:staging:e2e:all` |
+| `meta({ destructive: true })` | Menyimpan/menghapus data → hanya ikut `test:staging:e2e:destructive` / `test:staging:e2e:all` |
 | fixture `funded`, `connected`, `withContent`, ... | Test otomatis di-skip kalau kondisi akun tidak sesuai |
 
 Cara menulis test baru: lihat bagian 4 di [README utama](../../../README.md).

@@ -3,7 +3,7 @@
  *
  * Akun QA saldo 0 (tombol Generate nonaktif, label '0 tokens left'), jadi test yang benar-benar
  * menghasilkan gambar memakai fixture `funded` + `tokens: true` dan hanya jalan kalau dipilih sengaja:
- *   npm run test:tokens -- tests/staging/e2e/image-generator
+ *   npm run test:staging:e2e:tokens -- tests/staging/e2e/image-generator
  * Test konfigurasi/validasi/UI tidak memakai token.
  */
 import { expect, meta, test } from '../../../../src/fixtures';

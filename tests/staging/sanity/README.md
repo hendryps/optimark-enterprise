@@ -21,12 +21,12 @@ yang sama** dengan sheet (mis. `SAN-012`, `PBO-031`), jadi hasil run bisa langsu
 #    prod    -> .env.prod   (salin dari .env.prod.example)
 
 # 2. Jalankan
-npm run test:sanity:staging      # staging
-npm run test:sanity:prod         # prod
+npm run test:staging:sanity  # staging
+npm run test:prod:sanity     # prod
 
 # 3. Lihat laporan
-npm run report:sanity:staging
-npm run report:sanity:prod
+npm run report:staging:sanity
+npm run report:prod:sanity
 ```
 
 ---
@@ -39,8 +39,8 @@ npm run report:sanity:prod
 | PBO | https://staging-pbo.optimark.ai | https://pbo.optimark.ai |
 | Folder test | `tests/staging/sanity/` | `tests/prod/sanity/` |
 | File env | `.env` | `.env.prod` |
-| Jumlah test case | 143 (semua) | 81 (hanya yang aman) |
-| Laporan | `reports/sanity-staging/html/` | `reports/sanity-prod/html/` |
+| Jumlah test case | 143 (semua) | 81 (hanya yang aman, [lihat bedanya](../../prod/sanity/README.md#beda-dengan-sanity-staging)) |
+| Laporan | `reports/staging-sanity/html/` | `reports/prod-sanity/html/` |
 | Sesi login | `auth/` | `auth/prod/` |
 
 Lingkungan dipilih oleh script npm (variabel `TEST_ENV`), jadi tidak perlu mengubah apa pun di kode.
@@ -66,7 +66,7 @@ Kode pendukung **dipakai bersama** oleh staging dan prod:
 | `playwright.sanity.config.ts` | Satu config untuk dua lingkungan |
 | `src/config/env.ts` | Memilih lingkungan dan membaca `.env` / `.env.prod` |
 | `src/pages/pbo-page.ts` | Page object PBO (page object Optimark ada di `src/pages/`) |
-| `src/fixtures/sanity.ts` | Fixture `pbo`, `pboAnon`, `pboSecond`, `pboOptional` |
+| `src/fixtures/pbo.ts` | Fixture `pbo`, `pboAnon`, `pboSecond`, `pboOptional` (di-import lewat `src/fixtures`) |
 | `src/utils/sanity.ts` | Helper: `tc()`, dropdown, download, validasi wajib isi, dll. |
 
 File di dalam `optimark/` dan `pbo/` dikelompokkan per menu sesuai urutan sheet, mis. `01-auth`,
@@ -78,21 +78,21 @@ File di dalam `optimark/` dan `pbo/` dikelompokkan per menu sesuai urutan sheet,
 
 | Perintah | Yang dijalankan |
 |---|---|
-| `npm run test:sanity:staging` | Staging, Optimark + PBO (test aman) |
-| `npm run test:sanity:staging:optimark` | Staging, Optimark saja |
-| `npm run test:sanity:staging:pbo` | Staging, PBO saja |
-| `npm run test:sanity:staging:all` | Staging, **termasuk** test yang memakai token & mengubah data |
-| `npm run test:sanity:prod` | Prod, Optimark + PBO |
-| `npm run test:sanity:prod:optimark` | Prod, Optimark saja |
-| `npm run test:sanity:prod:pbo` | Prod, PBO saja |
-| `npm run report:sanity:staging` / `report:sanity:prod` | Buka laporan HTML |
+| `npm run test:staging:sanity` | Staging, Optimark + PBO (test aman) |
+| `npm run test:staging:sanity:optimark` | Staging, Optimark saja |
+| `npm run test:staging:sanity:pbo` | Staging, PBO saja |
+| `npm run test:staging:sanity:all` | Staging, **termasuk** test yang memakai token & mengubah data |
+| `npm run test:prod:sanity` | Prod, Optimark + PBO |
+| `npm run test:prod:sanity:optimark` | Prod, Optimark saja |
+| `npm run test:prod:sanity:pbo` | Prod, PBO saja |
+| `npm run report:staging:sanity` / `report:prod:sanity` | Buka laporan HTML |
 
 **Filter tambahan** (bisa ditambahkan ke perintah mana pun di atas, setelah `--`):
 
 ```bash
-npm run test:sanity:prod -- --grep @high      # hanya prioritas High (juga @medium / @low)
-npm run test:sanity:prod -- --grep SAN-012    # satu test case
-npm run test:sanity:prod -- --headed          # browser tampil (atau HEADLESS=false di file env)
+npm run test:prod:sanity -- --grep @high    # hanya prioritas High (juga @medium / @low)
+npm run test:prod:sanity -- --grep SAN-012  # satu test case
+npm run test:prod:sanity -- --headed        # browser tampil (atau HEADLESS=false di file env)
 ```
 
 ---
@@ -134,7 +134,7 @@ PBO_PASSWORD=
 
 1. **Test yang mengubah data atau memakai token tidak pernah jalan di prod.** Folder `tests/prod/sanity/` tidak berisi test
    semacam itu, dan config tetap membuang tag `@destructive` / `@tokens` walaupun `INCLUDE=all` dipakai.
-2. **Test E2E (`npm test`) dan cek UI (`npm run test:ui`) menolak jalan ke prod.** Keduanya membuat dan menghapus
+2. **Test E2E (`npm run test:staging:e2e`) dan cek UI (`npm run test:staging:ui`) menolak jalan ke prod.** Keduanya membuat dan menghapus
    data, jadi hanya untuk staging.
 3. **Optimark prod dilindungi Cloudflare.** Jalankan `npm run prod:chrome` dulu, centang "Verify you are human"
    di jendela Chrome yang terbuka, lalu jalankan test prod (lihat bagian *Khusus PROD* di [README utama](../../README.md)).
@@ -146,8 +146,8 @@ PBO_PASSWORD=
 | Tag | Arti |
 |---|---|
 | `@high` `@medium` `@low` | Prioritas dari sheet |
-| `@tokens` | Memakai token AI sungguhan (staging saja, ikut lewat `test:sanity:staging:all`) |
-| `@destructive` | Membuat / mengubah / menghapus data (staging saja, ikut lewat `test:sanity:staging:all`) |
+| `@tokens` | Memakai token AI sungguhan (staging saja, ikut lewat `test:staging:sanity:all`) |
+| `@destructive` | Membuat / mengubah / menghapus data (staging saja, ikut lewat `test:staging:sanity:all`) |
 | `@bug` | Bug yang sudah diketahui: test **diharapkan gagal**. Kalau tiba-tiba lolos, bug-nya sudah diperbaiki |
 
 Data uji di staging selalu bernama `QA Sanity <timestamp>`. Pengaturan global PBO (cutoff legacy, diskon global,
@@ -202,4 +202,7 @@ sama ada di prod, test langsung gagal.
 - **Hanya prod yang berbeda:** ubah file di `tests/prod/sanity/` saja.
 - **Test baru yang mengubah data atau memakai token:** beri `tc('High', { destructive: true })` atau
   `{ tokens: true }`, dan taruh di `tests/staging/sanity/` saja.
+- **Menambah tanda `bug` di staging:** cek apakah bug yang sama ada di prod. Kalau ada, beri tanda yang sama di file prod.
 - Header tiap file di `tests/prod/sanity/` mencantumkan ID yang sengaja tidak dijalankan di prod.
+  Daftar lengkap + alasannya, dan test yang isinya berbeda antara staging dan prod:
+  [tests/prod/sanity/README.md](../../prod/sanity/README.md#beda-dengan-sanity-staging).

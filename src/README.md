@@ -17,17 +17,29 @@ kalau tampilan aplikasi berubah cukup diperbaiki di satu tempat.
 
 | File | Isi |
 |---|---|
-| `index.ts` | Pintu masuk: `import { expect, meta, test } from '.../src/fixtures'` |
+| `index.ts` | **Satu-satunya pintu masuk** untuk semua test: `import { expect, meta, tc, test } from '.../src/fixtures'` |
 | `sessions.ts` | Tab browser: `app` (sudah login), `anon` (tanpa login), `userB`, `newUser`; video & screenshot saat gagal |
 | `pages.ts` | Halaman siap pakai: `dashboard`, `billing`, `imageGen`, `mediaLibrary`, `siteCleanup`, ... |
 | `account-state.ts` | Skip otomatis sesuai kondisi akun: `funded`/`unfunded`, `connected`/`unconnected`, `withContent`/`noContent` |
 | `auth.ts` | Mailsac (`mailbox`) dan akun dummy registrasi (`newAccount`) |
-| `sanity.ts` | Khusus sanity: fixture PBO (`pbo`, `pboAnon`, `pboSecond`, `pboOptional`) |
+| `pbo.ts` | Tab PBO / back office: `pbo`, `pboAnon`, `pboSecond`, `pboOptional` (dipakai sanity PBO) |
 
 ## `pages/` — page object (satu file per halaman)
 
 Locator dan langkah per halaman, mis. `dashboard-page.ts`, `image-generator-page.ts`, `pbo-page.ts`.
 Dasar bersama: `base-page.ts` (navigasi, upload) dan `generator-page.ts` (Image & Video Generator).
+
+## `positive/` — isi suite flow positif
+
+Satu file per fitur (`01-dashboard.ts` … `10-billing.ts`), masing-masing mengekspor fungsi `xxxFlow()` yang
+mendaftarkan test-nya. Dipanggil dari `tests/staging/positive/*.spec.ts` DAN `tests/prod/positive/*.spec.ts`,
+jadi staging & prod selalu menjalankan test yang sama. Di laporan `list`, lokasi test tampil sebagai
+`src/positive/...` karena di situlah kodenya.
+
+## `ui-compare/` — nilai desain untuk UI checking
+
+Bukan test. Isinya nilai "benar" dari Figma/artifact (`design-spec.ts`) dan helper pembanding tampilan
+(`ui-helpers.ts`, `responsive-helpers.ts`), dipakai oleh `tests/staging/ui-checking/`. Lihat `ui-compare/README.md`.
 
 ## `utils/` — helper
 

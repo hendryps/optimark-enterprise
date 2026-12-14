@@ -8,7 +8,7 @@
  */
 import { expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
 import { firstInt, rx, rxExact } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 import type { PboPage } from '../../../../src/pages/pbo-page';
 
 /** Pilih opsi dropdown filter lalu pastikan tabel/empty state & teks paginasi tetap tampil tanpa error. */

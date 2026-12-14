@@ -8,7 +8,7 @@
 import { ENV_FILE_NAME, pboCredentials } from '../../../../src/config/env';
 import { pboSsoLogin } from '../../../../src/pages/pbo-page';
 import { rx } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 const account = () => {
   const creds = pboCredentials();

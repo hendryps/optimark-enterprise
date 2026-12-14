@@ -6,7 +6,7 @@ import { AuthPage } from '../../../../src/pages/auth-page';
 import { DashboardPage } from '../../../../src/pages/dashboard-page';
 import { RESET_SUBJECT } from '../../../../src/utils/new-account';
 import { rx } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 test.describe('Staging Optimark · Auth', () => {
   test('SAN-001 Login dengan email & password valid', tc('High'), async ({ auth, account }) => {

@@ -7,7 +7,7 @@
  *   - Create sukses: toast "Article created" lalu kembali ke /seo/articles. Tiap kartu punya Edit / Export / Delete.
  *
  * Test yang MENYIMPAN atau MENGHAPUS data diberi `destructive: true` (tidak ikut run default;
- * jalankan dengan `npm run test:destructive`). Artikel uji dibuat dengan judul unik dan dihapus lagi
+ * jalankan dengan `npm run test:staging:e2e:destructive`). Artikel uji dibuat dengan judul unik dan dihapus lagi
  * lewat fixture `sampleArticle`.
  */
 import { ArticlesPage, CREATE_PATH, LIST_PATH, uniqueTitle } from '../../../../src/pages/seo-articles-page';

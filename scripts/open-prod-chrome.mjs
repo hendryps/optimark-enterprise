@@ -39,6 +39,6 @@ console.log(
     `Chrome dibuka (port debugging ${port}, profil ${profile}).`,
     '1. Centang "Verify you are human" di jendela Chrome sampai halaman login Optimark muncul.',
     `2. Pastikan .env.prod berisi PROD_CHROME_CDP=http://127.0.0.1:${port}`,
-    '3. Jalankan test prod di terminal ini, mis. npm run test:prod:positive:all atau npm run test:sanity:prod (Chrome jangan ditutup).',
+    '3. Jalankan test prod di terminal ini, mis. npm run test:prod:positive:all atau npm run test:prod:sanity (Chrome jangan ditutup).',
   ].join('\n'),
 );

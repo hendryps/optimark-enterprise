@@ -7,7 +7,7 @@
  */
 import { expectHealthy } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 // ==================================================================== All Tools
 test.describe('Prod Optimark · All Tools', () => {

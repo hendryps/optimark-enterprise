@@ -14,8 +14,8 @@ Pengecekan tampilan **Media Library**, **Brand Hub**, **Image Generator**, dan *
 | `brand-hub.spec.ts` | Brand Hub vs artifact + Figma: header, tab, Overview, state error, Brand Profile, Visual Identity, Customer Persona, Guardrails, Content Themes, tablet/handphone (BHCK-60..71, 74 di 4 ukuran layar). Lihat bagian **Brand Hub** di bawah | BHCK-01 .. BHCK-74 |
 | `image-generator.spec.ts` | Image Generator vs artifact: navigasi, tab, chip kategori, grid template, detail template, kotak prompt + menu toolbar, Gunakan template, Riwayat, tablet/handphone (IGCK-50..60 di 4 ukuran layar). Lihat bagian **Image Generator** di bawah | IGCK-01 .. IGCK-60 |
 
-Nilai desain (teks, ukuran, urutan) ada di `../ui-compare/design-spec.ts` (objek `MEDIA`, `BRAND_HUB`, `IMAGE_GEN`, `AUTH`),
-helper di `../ui-compare/ui-helpers.ts` dan `../ui-compare/responsive-helpers.ts`. Desain berubah? Edit `design-spec.ts` saja.
+Nilai desain (teks, ukuran, urutan) ada di `src/ui-compare/design-spec.ts` (objek `MEDIA`, `BRAND_HUB`, `IMAGE_GEN`, `AUTH`),
+helper di `src/ui-compare/ui-helpers.ts` dan `src/ui-compare/responsive-helpers.ts`. Desain berubah? Edit `design-spec.ts` saja.
 
 ## Cara membaca test (untuk QA junior)
 
@@ -38,14 +38,14 @@ test("BHCK-24 hint \"Minimal 20 karakter.\" dan penghitung n/200", async ({ bran
 ## Cara jalan
 
 ```bash
-npm run test:ui -- brand-hub.spec.ts              # semua cek Brand Hub (desktop + tablet/HP)
-npm run test:ui -- --grep "BHCK-30"               # satu test Brand Hub
-npm run test:ui -- image-generator.spec.ts        # semua cek Image Generator (desktop + tablet/HP)
-npm run test:ui -- media-library.spec.ts          # semua cek Media Library
-npm run test:ui -- --grep "MLCK-03"               # satu test
-STRICT_LANGUAGE=true npm run test:ui -- media-library.spec.ts   # teks wajib Indonesia seperti desain
-npm run test:ui:destructive -- media-library.spec.ts   # + grup L (upload/buat/pindah/hapus sungguhan)
-npm run report:ui                                 # laporan HTML
+npm run test:staging:ui -- brand-hub.spec.ts                           # semua cek Brand Hub (desktop + tablet/HP)
+npm run test:staging:ui -- --grep "BHCK-30"                            # satu test Brand Hub
+npm run test:staging:ui -- image-generator.spec.ts                     # semua cek Image Generator (desktop + tablet/HP)
+npm run test:staging:ui -- media-library.spec.ts                       # semua cek Media Library
+npm run test:staging:ui -- --grep "MLCK-03"                            # satu test
+STRICT_LANGUAGE=true npm run test:staging:ui -- media-library.spec.ts  # teks wajib Indonesia seperti desain
+npm run test:staging:ui:destructive -- media-library.spec.ts           # + grup L (upload/buat/pindah/hapus sungguhan)
+npm run report:staging:ui                                              # laporan HTML
 ```
 
 ## Kelompok test (Media Library)
@@ -73,7 +73,7 @@ npm run report:ui                                 # laporan HTML
 |---|---|---|
 | `@auto-ui` | Cek UI otomatis, tanpa data | B, C, D, K, M (tampilan) |
 | `@perlu-data-uji` | Butuh media di akun QA atau file uji di `test-data/` | F, G, H, MLCK-65..68 |
-| `@destructive` | Mengubah data staging, wajib cleanup. **Tidak ikut** `npm run test:ui` | L, M (dengan data) |
+| `@destructive` | Mengubah data staging, wajib cleanup. **Tidak ikut** `npm run test:staging:ui` | L, M (dengan data) |
 | `@bug` | Bug yang sudah diketahui (lihat label alasannya di laporan) | per test |
 
 Filter di laporan HTML: ketik nama tag di kolom cari. Di terminal: `--grep @auto-ui`.
@@ -90,11 +90,11 @@ belum bisa diverifikasi ke DOM staging selama akun masih kosong).
 Judul test memuat ukuran layarnya, mis. `MLCK-72 [handphone 390] panel filter muat di layar`.
 
 ```bash
-npm run test:ui -- --grep "handphone 390"      # satu ukuran layar
-npm run test:ui -- --grep "MLCK-75"             # satu test di semua ukuran
+npm run test:staging:ui -- --grep "handphone 390"  # satu ukuran layar
+npm run test:staging:ui -- --grep "MLCK-75"        # satu test di semua ukuran
 ```
 
-"Rapi" diperiksa otomatis oleh `expectTidy` (`../ui-compare/responsive-helpers.ts`): tidak scroll ke samping,
+"Rapi" diperiksa otomatis oleh `expectTidy` (`src/ui-compare/responsive-helpers.ts`): tidak scroll ke samping,
 tidak terpotong di tepi layar, teks tidak terpotong/pecah baris, tidak saling menimpa, dialog muat, area sentuh >= 32px.
 Temuan terkonfirmasi ada di `KNOWN_BUGS_MOBILE` (atas file spec, kunci `MLCK-nomor|ukuran layar`).
 Test dengan data menyiapkan folder + gambar di ukuran desktop lalu kembali ke ukuran layar yang diuji.
@@ -114,7 +114,7 @@ Test dengan data menyiapkan folder + gambar di ukuran desktop lalu kembali ke uk
 - **skipped**: tidak ada data (media/folder) atau fitur belum aktif di desain.
 
 Run default aman: tidak ada yang disimpan/dihapus; dialog selalu ditutup, konfirmasi hapus tidak pernah dikonfirmasi.
-Hanya grup L (`npm run test:ui:destructive`) yang mengubah data, dan selalu dibersihkan lagi.
+Hanya grup L (`npm run test:staging:ui:destructive`) yang mengubah data, dan selalu dibersihkan lagi.
 
 ---
 
@@ -127,16 +127,16 @@ Desain acuan (urutan prioritas, keputusan QA 2026-11-19):
 2. Figma **[CA-OPT-DM] Brand Hub** (https://www.figma.com/design/e4nIDyITffNKlmeUeaSEfL) untuk hal yang tidak ada di artifact.
 
 Staging dikatakan **lolos** kalau sesuai artifact (dan Figma untuk hal di luar artifact); selain itu **bug**.
-Nilai desain ada di `../ui-compare/design-spec.ts` (objek `BRAND_HUB`; nilai dari artifact diberi komentar `ARTIFACT`).
+Nilai desain ada di `src/ui-compare/design-spec.ts` (objek `BRAND_HUB`; nilai dari artifact diberi komentar `ARTIFACT`).
 
 Bahasa: test membuka staging dalam **Bahasa Indonesia** (cookie `locale=id`, sama seperti artifact). Teks Inggris
 tetap diterima. Ganti dengan `APP_LOCALE=en`. Perbedaan huruf besar/kecil tidak dihitung bug.
 
 ```bash
-npm run test:ui -- brand-hub.spec.ts               # semua
-npm run test:ui -- --grep "BHCK-3[0-1]"            # dialog Buang Perubahan
-npm run test:ui -- --grep "Tablet & Handphone"     # grup J saja
-APP_LOCALE=en npm run test:ui -- brand-hub.spec.ts # staging berbahasa Inggris
+npm run test:staging:ui -- brand-hub.spec.ts            # semua
+npm run test:staging:ui -- --grep "BHCK-3[0-1]"         # dialog Buang Perubahan
+npm run test:staging:ui -- --grep "Tablet & Handphone"  # grup J saja
+APP_LOCALE=en npm run test:staging:ui -- brand-hub.spec.ts # staging berbahasa Inggris
 ```
 
 | Grup | ID | Yang dicek |
@@ -176,13 +176,13 @@ Karena tidak menentu, BHCK-43 tidak memakai `test.fail()`: test mengklik sekali 
 # Image Generator (`image-generator.spec.ts`)
 
 Acuan: **artifact prototype** https://claude.ai/artifact/MUsmhnpmtADx7P4ykWWg1w (dibaca 2026-11-24). Artifact menang atas
-Figma lama. Staging sesuai artifact = lolos, selain itu = temuan. Nilai desain di `../ui-compare/design-spec.ts` (objek `IMAGE_GEN`).
+Figma lama. Staging sesuai artifact = lolos, selain itu = temuan. Nilai desain di `src/ui-compare/design-spec.ts` (objek `IMAGE_GEN`).
 Breakpoint artifact: HP <= 640px, tablet 641-1024px, desktop >= 1025px. Staging dibuka dengan cookie `locale=id`.
 
 ```bash
-npm run test:ui -- image-generator.spec.ts            # semua
-npm run test:ui -- --grep "IGCK-3[1-6]"               # grup Gunakan template
-npm run test:ui -- --grep "Image Generator H"         # grup H (tablet/HP) saja
+npm run test:staging:ui -- image-generator.spec.ts     # semua
+npm run test:staging:ui -- --grep "IGCK-3[1-6]"        # grup Gunakan template
+npm run test:staging:ui -- --grep "Image Generator H"  # grup H (tablet/HP) saja
 ```
 
 | Grup | ID | Yang dicek |
@@ -202,20 +202,20 @@ Bug terkonfirmasi ada di objek `BUG` dan `KNOWN_BUGS_MOBILE` di atas file (kunci
 
 **Cek kunci jawaban** (setelah artifact berubah): simpan `index.html`, `tokens/`, `assets/` artifact ke satu folder,
 jalankan server lokal di folder itu (mis. `python -m http.server 8765`), lalu
-`IG_REF_URL=http://127.0.0.1:8765/index.html npm run test:ui -- image-generator.spec.ts`. Di mode ini tanda bug diabaikan
+`IG_REF_URL=http://127.0.0.1:8765/index.html npm run test:staging:ui -- image-generator.spec.ts`. Di mode ini tanda bug diabaikan
 dan semua test harus lolos; kalau ada yang gagal, berarti test/`IMAGE_GEN` belum mengikuti artifact terbaru.
 
 ---
 
 # Auth (`auth.spec.ts`)
 
-Disusun dari mind map QA Auth. Teks EN/ID ada di `../ui-compare/design-spec.ts` (objek `AUTH`).
+Disusun dari mind map QA Auth. Teks EN/ID ada di `src/ui-compare/design-spec.ts` (objek `AUTH`).
 Semua test memakai tab **belum login** (fixture `anon`), kecuali AUCK-11 (login akun QA dari `.env`).
 
 ```bash
-npm run test:ui -- auth.spec.ts                    # semua kecuali alur akun baru
-npm run test:ui:destructive -- auth.spec.ts        # + daftar akun baru, verifikasi email, reset password (Mailsac)
-npm run test:ui -- --grep "AUCK-2[89]|AUCK-3"      # grup ganti bahasa
+npm run test:staging:ui -- auth.spec.ts                # semua kecuali alur akun baru
+npm run test:staging:ui:destructive -- auth.spec.ts    # + daftar akun baru, verifikasi email, reset password (Mailsac)
+npm run test:staging:ui -- --grep "AUCK-2[89]|AUCK-3"  # grup ganti bahasa
 ```
 
 | Grup | ID | Yang dicek |

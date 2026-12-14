@@ -61,6 +61,7 @@ export class PboPage extends BasePage {
     return this.page.getByRole('main');
   }
 
+  /** Judul (heading) di halaman PBO yang cocok dengan `name` (teks sebagian atau RegExp). */
   heading(name: string | RegExp): Locator {
     return this.page.getByRole('heading', { name: typeof name === 'string' ? rx(name) : name }).first();
   }

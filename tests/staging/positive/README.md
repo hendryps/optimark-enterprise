@@ -1,10 +1,10 @@
 # Flow Positif — STAGING
 
 Memastikan **setiap fitur utama jalan** di staging (flow positif saja, tanpa kasus negatif).
-Config: `playwright.positive.staging.config.ts` · akun dari `.env` · helper bersama: `src/utils/positive-flows.ts`.
+Config: `playwright.staging.positive.config.ts` · akun dari `.env` · helper bersama: `src/utils/positive-flows.ts`.
 
-> Versi prod ada di [`tests/prod/positive/`](../../prod/positive/README.md) dengan isi file yang sama.
-> Kalau alur aplikasi berubah, ubah di **kedua** folder.
+> Isi test ada di [`src/positive/`](../../../src/positive/) dan dipakai bersama versi prod ([`tests/prod/positive/`](../../prod/positive/README.md)).
+> File `*.spec.ts` di folder ini hanya memanggilnya. Kalau alur aplikasi berubah, cukup ubah file di `src/positive/`.
 
 | File | ID | Yang diuji | PASS kalau |
 |---|---|---|---|
@@ -24,9 +24,9 @@ SEO, Campaign, dan Platform (Facebook/Instagram/TikTok) sengaja belum diuji.
 ## Cara menjalankan
 
 ```bash
-npm run test:staging:positive                         # semua test (17)
-npm run test:staging:positive -- --grep "IMG-|VID-"   # sebagian
-npm run report:staging:positive                       # laporan HTML
+npm run test:staging:positive                        # semua test (17)
+npm run test:staging:positive -- --grep "IMG-|VID-"  # sebagian
+npm run report:staging:positive                      # laporan HTML
 ```
 
 Di staging **semua test langsung jalan**, termasuk yang memakai token dan mengubah data (data staging aman dipakai).

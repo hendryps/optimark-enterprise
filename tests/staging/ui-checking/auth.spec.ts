@@ -4,7 +4,7 @@
  * TUJUAN: memeriksa tampilan dan alur halaman Login, Register, Forgot Password, dan Verify Email di STAGING
  *         sesuai mind map QA Auth (route, prasyarat, state yang dicek, tag test).
  *
- * Sumber teks: tests/staging/ui-compare/design-spec.ts (objek AUTH, versi English dan Bahasa Indonesia).
+ * Sumber teks: src/ui-compare/design-spec.ts (objek AUTH, versi English dan Bahasa Indonesia).
  * Test fungsi yang lebih rinci (validasi password satu per satu, reset password sampai login) ada di
  * tests/staging/e2e/auth/*.spec.ts. File ini fokus ke TAMPILAN tiap langkah + alur utama dari mind map.
  *
@@ -15,16 +15,16 @@
  *   @auto-ui       = elemen form login/register/forgot, pesan validasi, ganti bahasa (aman, run default)
  *   @cek-tampil    = hanya cek tombol tampil + mengarah ke Google (tidak login Google sungguhan)
  *   @mailsac       = perlu bantuan: membaca email verifikasi / reset password di Mailsac
- *   @destructive   = membuat akun baru (email unik Mailsac). Tidak ikut `npm run test:ui`;
- *                    jalankan dengan `npm run test:ui:destructive -- auth.spec.ts`
+ *   @destructive   = membuat akun baru (email unik Mailsac). Tidak ikut `npm run test:staging:ui`;
+ *                    jalankan dengan `npm run test:staging:ui:destructive -- auth.spec.ts`
  *
  * BATAS SERVER: staging membatasi percobaan login/registrasi (~15 menit). Kalau muncul "Too many attempts",
  *   test di-SKIP (bukan gagal). Test ini sengaja memakai sesedikit mungkin percobaan login salah.
  *
  * Jalankan:
- *   npm run test:ui -- auth.spec.ts
- *   npm run test:ui -- --grep "AUCK-10"
- *   npm run test:ui:destructive -- auth.spec.ts      (+ alur daftar, verifikasi email, reset password)
+ *   npm run test:staging:ui -- auth.spec.ts
+ *   npm run test:staging:ui -- --grep "AUCK-10"
+ *   npm run test:staging:ui:destructive -- auth.spec.ts      (+ alur daftar, verifikasi email, reset password)
  *
  * CARA MEMBACA TEST (untuk QA junior)
  *   test("ID judul", async ({ halaman }) => {
@@ -37,7 +37,7 @@
  *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
  *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
  *   - meta({ skip })    = belum bisa dites otomatis (alasannya tertulis), bukan berarti lolos.
- *   - Angka dan teks desain diambil dari tests/staging/ui-compare/design-spec.ts, tidak ditulis langsung di test.
+ *   - Angka dan teks desain diambil dari src/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import { expect, meta, test } from '../../../src/fixtures';
@@ -45,11 +45,11 @@ import { ResetPasswordPage } from '../../../src/pages/forgot-password-page';
 import { VerifyEmailPage } from '../../../src/pages/register-page';
 import { extractLink } from '../../../src/utils/mailsac';
 import { escapeRegex } from '../../../src/utils/text';
-import { AUTH, type Label } from '../ui-compare/design-spec';
+import { AUTH, type Label } from '../../../src/ui-compare/design-spec';
 import {
   expectTidy, expectTouchTargets, expectWithinScreen, VIEWPORTS,
-} from '../ui-compare/responsive-helpers';
-import { exactRx, textRx } from '../ui-compare/ui-helpers';
+} from '../../../src/ui-compare/responsive-helpers';
+import { exactRx, textRx } from '../../../src/ui-compare/ui-helpers';
 
 // =====================================================================================
 // Helper
@@ -651,7 +651,7 @@ test.describe('UI Checking - Auth', () => {
   // ===================================================================================
   // F. ALUR EMAIL: daftar -> verifikasi -> onboarding -> dashboard, dan forgot password (MEMBUAT AKUN BARU)
   //    Akun dummy unik di Mailsac, didaftarkan SEKALI per run (dibagi dengan langkah berikutnya).
-  //    Hanya jalan lewat `npm run test:ui:destructive`.
+  //    Hanya jalan lewat `npm run test:staging:ui:destructive`.
   // ===================================================================================
   test.describe('F. Alur email (akun baru)', { tag: ['@destructive', '@mailsac'] }, () => {
     test('AUCK-37 Create account menampilkan layar cek email', known('AUCK-37'), async ({ registerPage, newAccount }) => {

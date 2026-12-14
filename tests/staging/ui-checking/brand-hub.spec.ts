@@ -8,7 +8,7 @@
  *   Halaman: Overview, Brand profile, Visual identity, Customer persona, Guardrails, Content themes;
  *   desktop 1440, tablet 768, handphone 390/360, landscape 844 + state Empty/Error.
  *
- * Sumber nilai desain: tests/staging/ui-compare/design-spec.ts (objek BRAND_HUB). Desain berubah? Edit file itu saja.
+ * Sumber nilai desain: src/ui-compare/design-spec.ts (objek BRAND_HUB). Desain berubah? Edit file itu saja.
  * Bahasa: staging dibuka dengan cookie locale=id (Bahasa Indonesia); teks Inggris tetap diterima.
  * Test fungsi (simpan sungguhan, upload logo) ada di tests/staging/e2e/brand-hub/brand-hub.spec.ts.
  *
@@ -21,10 +21,10 @@
  * kalau dev memperbaikinya test akan lolos dan ditandai gagal supaya tanda `bug` dilepas).
  *
  * Jalankan:
- *   npm run test:ui -- brand-hub.spec.ts
- *   npm run test:ui -- --grep "BHCK-23"
- *   npm run test:ui -- --grep "handphone 390"     (grup J, satu ukuran layar)
- *   STRICT_LANGUAGE=true npm run test:ui -- brand-hub.spec.ts   (teks wajib Indonesia seperti Figma)
+ *   npm run test:staging:ui -- brand-hub.spec.ts
+ *   npm run test:staging:ui -- --grep "BHCK-23"
+ *   npm run test:staging:ui -- --grep "handphone 390"     (grup J, satu ukuran layar)
+ *   STRICT_LANGUAGE=true npm run test:staging:ui -- brand-hub.spec.ts   (teks wajib Indonesia seperti Figma)
  *
  * CARA MEMBACA TEST (untuk QA junior)
  *   test("ID judul", async ({ halaman }) => {
@@ -37,23 +37,23 @@
  *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
  *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
  *   - meta({ skip })    = belum bisa dites otomatis (alasannya tertulis), bukan berarti lolos.
- *   - Angka dan teks desain diambil dari tests/staging/ui-compare/design-spec.ts, tidak ditulis langsung di test.
+ *   - Angka dan teks desain diambil dari src/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import { env } from '../../../src/config/env';
 import { expect, meta, test as base } from '../../../src/fixtures';
 import {
   expectDialogFits, expectTidy, expectTouchTargets, expectWithinScreen, VIEWPORTS, type ViewportCase,
-} from '../ui-compare/responsive-helpers';
-import { BRAND_HUB, TOKENS, type Label } from '../ui-compare/design-spec';
+} from '../../../src/ui-compare/responsive-helpers';
+import { BRAND_HUB, TOKENS, type Label } from '../../../src/ui-compare/design-spec';
 import {
   btn, byText, exactRx, expectPx, expectWeight, isAscending, matchOrder, textRx, textsInOrder,
-} from '../ui-compare/ui-helpers';
+} from '../../../src/ui-compare/ui-helpers';
 
 // =====================================================================================
 // Bahasa: staging dibuka dalam Bahasa Indonesia (cookie `locale=id`) supaya teks bisa dicocokkan dengan
 // artifact/Figma yang berbahasa Indonesia. Teks Inggris tetap diterima (kecuali STRICT_LANGUAGE=true).
-// Ganti bahasa: APP_LOCALE=en npm run test:ui -- brand-hub.spec.ts
+// Ganti bahasa: APP_LOCALE=en npm run test:staging:ui -- brand-hub.spec.ts
 // =====================================================================================
 const APP_LOCALE = process.env.APP_LOCALE ?? 'id';
 const test = base.extend({
@@ -1017,7 +1017,7 @@ test.describe('UI Checking - Brand Hub', () => {
 // J. TABLET & HANDPHONE: tiap test jalan di 4 ukuran (VIEWPORTS): tablet 768, handphone 390,
 //    handphone kecil 360, handphone landscape 844x390. Figma punya frame tablet 768 dan mobile 375.
 //    "Rapi" = tidak scroll ke samping, tidak terpotong/menimpa, teks tidak pecah, dialog muat,
-//    area sentuh >= 32px (lihat ui-compare/responsive-helpers.ts).
+//    area sentuh >= 32px (lihat src/ui-compare/responsive-helpers.ts).
 // =====================================================================================
 /** Kunci: "BHCK-nomor|ukuran layar" -> alasan. Kalau dev memperbaiki, test lolos dan ditandai gagal: lepas barisnya. */
 const TOUCH_BH = 'Area sentuh < 32px: tautan breadcrumb Dashboard/Brand Hub setinggi 20px, tombol "Clear input" 20x20px';

@@ -12,7 +12,7 @@ import { STATUS_TABS, TAB_DRAFT } from '../../../../src/pages/content-composer-p
 import type { PboPage } from '../../../../src/pages/pbo-page';
 import { columnValues, expectFieldRequired, expectHealthy, numberPattern, pick } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 const sampleImage = () => ({
   name: 'sample.jpg',

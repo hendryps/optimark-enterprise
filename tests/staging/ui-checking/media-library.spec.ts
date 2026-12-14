@@ -6,7 +6,7 @@
  *         (nilai awal diambil dari prototype https://claude.ai/artifact/Qh6LgroG44VKuimpSHnBLG, lalu dicocokkan ke Figma;
  *          nilai yang hanya ada di Figma ada di grup N).
  *
- * Sumber nilai desain: tests/staging/ui-compare/design-spec.ts (objek MEDIA). Desain berubah? Edit file itu saja.
+ * Sumber nilai desain: src/ui-compare/design-spec.ts (objek MEDIA). Desain berubah? Edit file itu saja.
  * Test fungsi (upload sungguhan, buat folder sungguhan) ada di tests/staging/e2e/media-library/media-library.spec.ts.
  *
  * ASET: tidak ada data tiruan. Semua aset (gambar, video, artikel, folder) diambil dari akun QA di staging.
@@ -16,7 +16,7 @@
  * AMAN (run default): tidak ada yang disimpan atau dihapus. Dialog selalu ditutup dengan Batal/Tutup/Escape,
  *       dialog konfirmasi hapus tidak pernah dikonfirmasi, dan tidak ada token AI yang terpakai.
  * KECUALI grup "L. Alur data" (tag @destructive): upload, buat folder, pindah, dan hapus SUNGGUHAN di staging.
- *       Hanya jalan lewat `npm run test:ui:destructive`. Data uji bernama unik "QA Auto <angka>" /
+ *       Hanya jalan lewat `npm run test:staging:ui:destructive`. Data uji bernama unik "QA Auto <angka>" /
  *       "qa auto <angka>.jpg|mp4" dan dihapus otomatis setelah tiap test (termasuk sisa run yang gagal).
  *
  * TAG (dari mind map QA): @auto-ui = cek UI otomatis tanpa data, @perlu-data-uji = butuh media/file uji,
@@ -26,9 +26,9 @@
  * kalau dev memperbaikinya test akan lolos dan ditandai gagal supaya tanda `bug` dilepas).
  *
  * Jalankan:
- *   npm run test:ui -- media-library.spec.ts
- *   npm run test:ui -- --grep "MLCK-03"
- *   STRICT_LANGUAGE=true npm run test:ui -- media-library.spec.ts   (teks wajib Indonesia seperti desain)
+ *   npm run test:staging:ui -- media-library.spec.ts
+ *   npm run test:staging:ui -- --grep "MLCK-03"
+ *   STRICT_LANGUAGE=true npm run test:staging:ui -- media-library.spec.ts   (teks wajib Indonesia seperti desain)
  *
  * CARA MEMBACA TEST (untuk QA junior)
  *   test("ID judul", async ({ halaman }) => {
@@ -41,7 +41,7 @@
  *   - meta({ bug })     = selisih yang SUDAH dilaporkan. Test sengaja diharapkan gagal; kalau tiba-tiba lolos,
  *                         artinya dev sudah memperbaiki dan tanda bug boleh dihapus.
  *   - meta({ skip })    = belum bisa dites otomatis (alasannya tertulis), bukan berarti lolos.
- *   - Angka dan teks desain diambil dari tests/staging/ui-compare/design-spec.ts, tidak ditulis langsung di test.
+ *   - Angka dan teks desain diambil dari src/ui-compare/design-spec.ts, tidak ditulis langsung di test.
  */
 import type { Locator, Page } from '@playwright/test';
 import fs from 'node:fs';
@@ -50,11 +50,11 @@ import { expect, meta, test } from '../../../src/fixtures';
 import type { MediaLibraryPage } from '../../../src/pages/media-library-page';
 import {
   expectDialogFits, expectTidy, expectTouchTargets, expectWithinScreen, VIEWPORTS,
-} from '../ui-compare/responsive-helpers';
-import { MEDIA, TOKENS } from '../ui-compare/design-spec';
+} from '../../../src/ui-compare/responsive-helpers';
+import { MEDIA, TOKENS } from '../../../src/ui-compare/design-spec';
 import {
   btn, exactRx, expectPx, expectWeight, isAscending, matchOrder, textRx, textsInOrder,
-} from '../ui-compare/ui-helpers';
+} from '../../../src/ui-compare/ui-helpers';
 
 // =====================================================================================
 // Helper khusus file ini
@@ -996,7 +996,7 @@ test.describe('UI Checking - Media Library', () => {
 
   // ===================================================================================
   // L. ALUR DATA: upload, buat folder, validasi nama, pindah, hapus (MENGUBAH DATA STAGING)
-  //    Hanya jalan lewat `npm run test:ui:destructive`. Cleanup otomatis setelah tiap test.
+  //    Hanya jalan lewat `npm run test:staging:ui:destructive`. Cleanup otomatis setelah tiap test.
   // ===================================================================================
   test.describe('L. Alur data (mengubah data staging)', { tag: '@destructive' }, () => {
     test.afterEach(async ({ mediaLibrary }) => cleanupQaData(mediaLibrary));
@@ -1116,7 +1116,7 @@ test.describe('UI Checking - Media Library', () => {
   // M. TABLET & HANDPHONE: UI/UX harus rapi dan tidak berantakan di layar kecil
   //    Tiap test jalan di 4 ukuran (VIEWPORTS): tablet 768, handphone 390, handphone kecil 360,
   //    handphone landscape 844x390. "Rapi" = tidak scroll ke samping, tidak terpotong/menimpa,
-  //    teks tidak pecah, dialog muat, area sentuh >= 32px (lihat ui-compare/responsive-helpers.ts).
+  //    teks tidak pecah, dialog muat, area sentuh >= 32px (lihat src/ui-compare/responsive-helpers.ts).
   // ===================================================================================
   for (const vp of VIEWPORTS) {
     test.describe(`M. Tablet & Handphone [${vp.name}]`, () => {
@@ -1250,7 +1250,7 @@ test.describe('UI Checking - Media Library', () => {
         });
       });
 
-      // ---------------------------------------------------------- dengan data (npm run test:ui:destructive)
+      // ---------------------------------------------------------- dengan data (npm run test:staging:ui:destructive)
       test.describe('dengan data', { tag: ['@destructive', '@perlu-data-uji'] }, () => {
         test.afterEach(async ({ mediaLibrary }) => cleanupQaData(mediaLibrary));
 

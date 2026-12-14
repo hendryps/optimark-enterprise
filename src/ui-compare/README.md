@@ -1,7 +1,7 @@
 # UI Compare — data desain & helper
 
 Folder ini **tidak berisi test**. Isinya data desain dan helper yang dipakai suite
-[UI checking](../ui-checking/README.md) (`tests/staging/ui-checking/`).
+[UI checking](../../tests/staging/ui-checking/README.md) (`tests/staging/ui-checking/`).
 
 | File | Isi |
 |---|---|
@@ -16,4 +16,4 @@ Folder ini **tidak berisi test**. Isinya data desain dan helper yang dipakai sui
 3. Label ditulis `{ id, en }` karena desain berbahasa Indonesia sedangkan staging berbahasa Inggris.
    Test menerima salah satu; `STRICT_LANGUAGE=true` hanya menerima Indonesia.
 
-Cara menjalankan, daftar test, dan arti hasil: lihat [tests/staging/ui-checking/README.md](../ui-checking/README.md).
+Cara menjalankan, daftar test, dan arti hasil: lihat [tests/staging/ui-checking/README.md](../../tests/staging/ui-checking/README.md).

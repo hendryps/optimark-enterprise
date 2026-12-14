@@ -1,7 +1,7 @@
 /**
  * Fixture SANITY TEST: semua fixture biasa (app, anon, dashboard, mailbox, ...) + fixture PBO.
  *
- *   import { expect, tc, test } from '../../../../src/fixtures/sanity';   // dari tests/<staging|prod>/sanity/<app>/
+ *   import { expect, tc, test } from '../../../../src/fixtures';   // dari tests/<staging|prod>/sanity/<app>/
  *
  *   test('PBO-004 Halaman Dashboard tampil normal', tc('High'), async ({ pbo }) => { ... });
  *
@@ -18,8 +18,8 @@ import path from 'node:path';
 import { AUTH_DIR, env, ENV_FILE_NAME, pboCredentials } from '../config/env';
 import { applyProdAccess } from '../config/prod-access';
 import { PboPage, pboSsoLogin } from '../pages/pbo-page';
+import { authTest } from './auth';
 import { openSession } from './sessions';
-import { expect, test as base } from './index';
 
 /** Sesi SSO dianggap segar 10 menit (sama dengan sesi Optimark). */
 const STATE_MAX_AGE_MS = 10 * 60_000;
@@ -46,6 +46,7 @@ async function pboState(browser: Browser, second: boolean): Promise<string | nul
   return file;
 }
 
+/** Sama seperti pboState, tapi test di-SKIP (bukan error) kalau akun PBO belum diisi di file env. */
 async function requiredState(browser: Browser, second: boolean, testInfo: TestInfo): Promise<string> {
   const file = await pboState(browser, second);
   const vars = second ? 'PBO_B_EMAIL / PBO_B_PASSWORD' : 'PBO_EMAIL / PBO_PASSWORD';
@@ -53,14 +54,15 @@ async function requiredState(browser: Browser, second: boolean, testInfo: TestIn
   return file as string;
 }
 
-interface SanityFixtures {
+/** Fixture yang disediakan file ini. */
+export interface PboFixtures {
   pbo: PboPage;
   pboAnon: PboPage;
   pboSecond: PboPage;
   pboOptional: PboPage | null;
 }
 
-export const test = base.extend<SanityFixtures>({
+export const pboTest = authTest.extend<PboFixtures>({
   pbo: async ({ browser }, use, testInfo) => {
     const session = await openSession(browser, { storageState: await requiredState(browser, false, testInfo), baseUrl: env.pboUrl });
     await use(new PboPage(session.page));
@@ -84,6 +86,3 @@ export const test = base.extend<SanityFixtures>({
     await session.close();
   },
 });
-
-export { expect };
-export { tc, stamp } from '../utils/sanity';

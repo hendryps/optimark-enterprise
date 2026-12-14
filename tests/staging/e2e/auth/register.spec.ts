@@ -15,7 +15,7 @@
  * CATATAN: server staging membatasi registrasi (rate limit ~15 menit, pesan "Too many attempts").
  * Kalau kena batas itu test di-SKIP (bukan gagal); jalankan lagi setelah ~15 menit.
  *
- * Menjalankan:  npx playwright test e2e/auth/register.spec.ts
+ * Menjalankan:  npm run test:staging:e2e -- tests/staging/e2e/auth/register.spec.ts
  */
 import { env } from '../../../../src/config/env';
 import { VerifyEmailPage } from '../../../../src/pages/register-page';

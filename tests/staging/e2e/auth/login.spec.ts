@@ -11,9 +11,9 @@
  *   - ID di judul test dibuat sendiri, nomornya berurutan sesuai urutan test di file ini.
  *
  * Menjalankan:
- *   npx playwright test e2e/auth/login.spec.ts                  # semua
- *   npx playwright test e2e/auth/login.spec.ts -g "LOGIN-02"   # satu test berdasarkan ID
- * Hasil: npm run report (reports/e2e/html/index.html) (berisi pesan error, screenshot, video, dan trace untuk test yang gagal).
+ *   npm run test:staging:e2e -- tests/staging/e2e/auth/login.spec.ts                  # semua
+ *   npm run test:staging:e2e -- tests/staging/e2e/auth/login.spec.ts -g "LOGIN-02"   # satu test berdasarkan ID
+ * Hasil: npm run report:staging:e2e (reports/staging-e2e/html/index.html) (berisi pesan error, screenshot, video, dan trace untuk test yang gagal).
  *
  * CATATAN: beberapa test sengaja memasukkan password salah ke akun QA. Kalau server staging
  * membatasi percobaan (rate limit), jalankan lagi beberapa menit kemudian.

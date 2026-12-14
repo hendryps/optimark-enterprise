@@ -7,7 +7,7 @@
 import { PBO_SIDEBAR } from '../../../../src/pages/pbo-page';
 import { expectHealthy } from '../../../../src/utils/sanity';
 import { escapeRegex, rx } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 
 test.describe('Prod PBO · Komponen global', () => {
   test('PBO-068 Navigasi sidebar', tc('High'), async ({ pbo }) => {

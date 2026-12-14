@@ -61,11 +61,13 @@ export class ArticleGeneratorPage extends BasePage {
     return this;
   }
 
+  /** Area konten utama halaman (semua locator di bawah dicari di dalam area ini). */
   get main(): Locator {
     return this.page.getByRole('main');
   }
 
   // ================================================================ header
+  /** Breadcrumb (jejak navigasi) di atas halaman. */
   get breadcrumb(): Locator {
     return this.page.getByRole('navigation', { name: 'Breadcrumb' });
   }
@@ -103,6 +105,7 @@ export class ArticleGeneratorPage extends BasePage {
     };
   }
 
+  /** Link "Upgrade" / "Top up" yang muncul saat saldo token tidak cukup. */
   get upgradeLink(): Locator {
     return this.main.getByRole('link', { name: rx('Upgrade', 'Top up') });
   }
@@ -114,14 +117,17 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ panel kanan
+  /** Tombol tab kanan: Settings / SEO / Version / History. */
   tab(name: 'Settings' | 'SEO' | 'Version' | 'History'): Locator {
     return this.page.getByRole('tablist', { name: 'Article brief panel' }).getByRole('tab', { name, exact: true });
   }
 
+  /** Isi panel tab kanan (Settings / SEO / Version / History). Belum mengklik tab-nya. */
   tabPanel(name: 'Settings' | 'SEO' | 'Version' | 'History'): Locator {
     return this.page.getByRole('tabpanel', { name });
   }
 
+  /** Klik tab kanan, pastikan tab itu aktif, lalu kembalikan isi panelnya. */
   async openTab(name: 'Settings' | 'SEO' | 'Version' | 'History'): Promise<Locator> {
     await this.tab(name).click();
     await expect(this.tab(name)).toHaveAttribute('aria-selected', 'true');
@@ -129,10 +135,12 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ Brief (tab Settings)
+  /** Isi tab Settings (tempat form Brief). */
   get settings(): Locator {
     return this.tabPanel('Settings');
   }
 
+  /** Kotak isian "Article Topic" (wajib diisi) di Brief. */
   get topic(): Locator {
     return this.page.getByRole('textbox', { name: 'Article Topic *' });
   }
@@ -142,18 +150,22 @@ export class ArticleGeneratorPage extends BasePage {
     return this.settings.getByText(/^\d+\/300$/);
   }
 
+  /** Teks bantuan "Minimum 5 characters." di bawah kotak topik. */
   get topicHelper(): Locator {
     return this.settings.getByText('Minimum 5 characters.');
   }
 
+  /** Tombol "Create Outline": membuat kerangka artikel dari Brief. */
   get createOutlineButton(): Locator {
     return this.main.getByRole('button', { name: 'Create Outline', exact: true });
   }
 
+  /** Tombol "Reset Brief": mengosongkan semua isian Brief. */
   get resetBriefButton(): Locator {
     return this.main.getByRole('button', { name: 'Reset Brief', exact: true });
   }
 
+  /** Label "Free outline" (membuat outline tidak memakai token). */
   get freeOutlineLabel(): Locator {
     return this.main.getByText('Free outline', { exact: true });
   }
@@ -176,10 +188,12 @@ export class ArticleGeneratorPage extends BasePage {
     return group;
   }
 
+  /** Kotak isian di dalam bagian Brief yang bisa dibuka-tutup (bagiannya dibuka dulu otomatis). */
   async field(name: 'Primary Keyword' | 'Supporting Keywords' | 'Target Audience'): Promise<Locator> {
     return (await this.expand(name)).getByRole('textbox');
   }
 
+  /** Pilihan radio di grup Language / Tone / Article Length (grupnya dibuka dulu otomatis). */
   async radio(groupName: 'Language' | 'Tone' | 'Article Length', option: string): Promise<Locator> {
     return (await this.expand(groupName)).getByRole('radio', { name: option, exact: true });
   }
@@ -201,16 +215,19 @@ export class ArticleGeneratorPage extends BasePage {
     return this.page.getByRole('spinbutton', { name: 'Word Count' });
   }
 
+  /** Pilih panjang artikel "Custom" lalu isi jumlah katanya. */
   async setCustomWords(value: string): Promise<void> {
     await this.choose('Article Length', 'Custom');
     await this.wordCountInput.fill(value);
     await this.wordCountInput.blur();
   }
 
+  /** Saklar "Use Brand Kit" (memakai data Brand Hub saat menulis artikel). */
   get brandKitSwitch(): Locator {
     return this.page.getByRole('switch', { name: /Use Brand Kit/ });
   }
 
+  /** Nyalakan (true) atau matikan (false) saklar Brand Kit; tidak diklik kalau sudah sesuai. */
   async setBrandKit(on: boolean): Promise<void> {
     await this.expand('Brand Kit');
     if ((await this.brandKitSwitch.isChecked()) !== on) await this.brandKitSwitch.click({ force: true });
@@ -232,6 +249,7 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ Outline
+  /** Teks "No outline yet" (Outline masih kosong). */
   get emptyOutline(): Locator {
     return this.main.getByText('No outline yet', { exact: true });
   }
@@ -241,14 +259,17 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByText('AI is composing the outline...');
   }
 
+  /** Kotak judul artikel di langkah Outline. */
   get articleTitle(): Locator {
     return this.page.getByRole('textbox', { name: 'Article title' });
   }
 
+  /** Semua kotak judul section di Outline. */
   get sectionTitles(): Locator {
     return this.page.getByRole('textbox', { name: /^Section \d+ title$/ });
   }
 
+  /** Kotak judul section ke-`index` (mulai dari 1). */
   sectionTitle(index: number): Locator {
     return this.page.getByRole('textbox', { name: `Section ${index} title`, exact: true });
   }
@@ -258,26 +279,32 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByRole('listitem').filter({ has: this.sectionTitle(index) });
   }
 
+  /** Semua poin di section ke-`sectionIndex`. */
   points(sectionIndex: number): Locator {
     return this.page.getByRole('textbox', { name: new RegExp(`^Point \\d+ of section ${sectionIndex}$`) });
   }
 
+  /** Satu poin: poin ke-`pointIndex` di section ke-`sectionIndex` (keduanya mulai dari 1). */
   point(sectionIndex: number, pointIndex: number): Locator {
     return this.page.getByRole('textbox', { name: `Point ${pointIndex} of section ${sectionIndex}`, exact: true });
   }
 
+  /** Tombol aksi di sebuah section: tambah poin, geser naik/turun, atau hapus. */
   sectionButton(index: number, name: 'Add Point' | 'Move up' | 'Move down' | 'Delete section' | 'Delete point'): Locator {
     return this.section(index).getByRole('button', { name, exact: true });
   }
 
+  /** Pegangan untuk drag-and-drop section ke-`index`. */
   dragHandle(index: number): Locator {
     return this.main.getByRole('button', { name: `Drag section ${index}`, exact: true });
   }
 
+  /** Tombol "Add Section": menambah section baru di Outline. */
   get addSectionButton(): Locator {
     return this.main.getByRole('button', { name: 'Add Section', exact: true });
   }
 
+  /** Tombol "Regenerate Outline": membuat ulang kerangka artikel. */
   get regenerateButton(): Locator {
     return this.main.getByRole('button', { name: 'Regenerate Outline', exact: true });
   }
@@ -292,6 +319,7 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByText(/\d+ sections? · about/);
   }
 
+  /** Jumlah section di Outline (dibaca dari teks di bagian bawah Outline). */
   async sectionCount(): Promise<number> {
     return firstInt(await this.outlineFooter.innerText());
   }
@@ -359,6 +387,7 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ Article (hasil generate)
+  /** Teks "AI is writing the article" (artikel sedang ditulis AI). */
   get articleLoading(): Locator {
     return this.main.getByText(rx('AI is writing the article'));
   }
@@ -368,6 +397,7 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByText('Failed to create the article', { exact: true });
   }
 
+  /** Tombol "Try Again" yang muncul kalau proses AI gagal. */
   get tryAgainButton(): Locator {
     return this.main.getByRole('button', { name: 'Try Again', exact: true });
   }
@@ -392,10 +422,12 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByText(/^\s*[\d.,]+\s+words?\s*$/i).first();
   }
 
+  /** Label "Saved" di editor (tanda artikel sudah tersimpan otomatis). */
   get savedLabel(): Locator {
     return this.main.getByText(/Saved/).first();
   }
 
+  /** Jumlah kata artikel di editor (dibaca dari label penghitung kata). */
   async editorWordCount(): Promise<number> {
     await expect(this.wordCountLabel).toBeVisible();
     return firstInt(await this.wordCountLabel.innerText());
@@ -406,10 +438,12 @@ export class ArticleGeneratorPage extends BasePage {
     return this.main.getByRole('button', { name: /Media Library/ });
   }
 
+  /** Label versi artikel, mis. "v2". Tanpa `n` = label versi mana pun. */
   versionBadge(n?: number): Locator {
     return this.main.getByText(n ? rxExact(`v${n}`) : /^\s*v\d+\s*$/).first();
   }
 
+  /** Daftar teks judul (H1/H2/H3) di dalam editor artikel. */
   async editorHeadings(level: 1 | 2 | 3): Promise<string[]> {
     return (await this.editor.locator(`h${level}`).allInnerTexts()).map((t) => t.trim());
   }
@@ -473,15 +507,18 @@ export class ArticleGeneratorPage extends BasePage {
       .first();
   }
 
+  /** Tombol "Add block" di editor (menambah blok teks baru). */
   get addBlockButton(): Locator {
     return this.main.getByRole('button', { name: rx('Add block below', 'Add block') }).filter({ visible: true }).first();
   }
 
   // ================================================================ Edit with AI
+  /** Label "AI result - not applied yet" (hasil AI belum diterapkan ke artikel). */
   get aiResultLabel(): Locator {
     return this.page.getByText(rx('AI result · not applied yet', 'not applied yet'));
   }
 
+  /** Tombol di menu AI editor: Rewrite, Shorten, Expand, dll. (hanya yang sedang tampil). */
   aiButton(name: 'Rewrite' | 'Shorten' | 'Expand' | 'Simplify' | 'Change Tone' | 'Discard' | 'Try Again' | 'Apply'): Locator {
     return this.page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
   }
@@ -515,10 +552,12 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ Copy & Download
+  /** Tombol "Copy" artikel. */
   get copyButton(): Locator {
     return this.main.getByRole('button', { name: 'Copy', exact: true });
   }
 
+  /** Tombol "Download" artikel. */
   get downloadButton(): Locator {
     return this.main.getByRole('button', { name: 'Download', exact: true });
   }
@@ -552,23 +591,28 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ Media Library (badge)
+  /** Dialog "Move media to..." (memindahkan file ke folder Media Library). */
   get moveDialog(): Locator {
     return this.page.getByRole('dialog').filter({ hasText: /Move media to/ });
   }
 
   // ================================================================ tab SEO
+  /** Isi tab SEO. */
   get seo(): Locator {
     return this.tabPanel('SEO');
   }
 
+  /** Kotak isian di tab SEO (Primary Keyword / SEO Title / Meta Description). */
   seoField(name: 'Primary Keyword' | 'SEO Title' | 'Meta Description'): Locator {
     return this.seo.getByRole('textbox', { name: rx(name) }).first();
   }
 
+  /** Teks skor SEO, mis. "6 of 8". */
   get seoScore(): Locator {
     return this.seo.getByText(/\d+ of 8/).first();
   }
 
+  /** Skor SEO sebagai angka (mis. 6 dari teks "6 of 8"). */
   async seoScoreValue(): Promise<number> {
     return firstInt(await this.seoScore.innerText());
   }
@@ -592,25 +636,30 @@ export class ArticleGeneratorPage extends BasePage {
   }
 
   // ================================================================ tab Version
+  /** Semua baris versi artikel di tab Version. */
   get versions(): Locator {
     return this.tabPanel('Version').getByRole('button', { name: /^\s*v\d+/ }).or(this.tabPanel('Version').getByRole('listitem'));
   }
 
+  /** Baris versi ke-`n` di tab Version. */
   version(n: number): Locator {
     return this.tabPanel('Version').getByText(new RegExp(`^\\s*v${n}\\b`)).first();
   }
 
   // ================================================================ tab History
+  /** Semua baris riwayat di tab History. */
   get historyItems(): Locator {
     const panel = this.tabPanel('History');
     return panel.getByRole('button').or(panel.getByRole('listitem')).or(panel.getByRole('link')).filter({ hasText: /\S/ });
   }
 
   // ================================================================ AI Queue
+  /** Tombol untuk membuka antrian proses AI (AI Queue). */
   get queueButton(): Locator {
     return this.page.getByRole('button', { name: /queue/i }).filter({ visible: true }).first();
   }
 
+  /** Panel "AI Queue" (antrian proses AI). */
   get queuePanel(): Locator {
     return this.page.getByRole('dialog', { name: /AI Queue/i }).or(this.page.getByText('AI Queue', { exact: true }));
   }

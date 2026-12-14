@@ -12,7 +12,7 @@ import type { PboPage } from '../../../../src/pages/pbo-page';
 import { columnValues, expectFieldRequired, expectHealthy, numberPattern, pick } from '../../../../src/utils/sanity';
 import { SEO_TABS } from '../../../../src/pages/seo-page';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 /** Buka form Create Post Instagram Feed. */
 async function openCreatePost(page: Page): Promise<void> {

@@ -90,7 +90,7 @@ export const AUTH_DIR = TEST_ENV === 'prod' ? path.join(ROOT, 'auth', 'prod') : 
 /** Hentikan config yang hanya boleh untuk staging (E2E / cek UI) kalau TEST_ENV=prod. */
 export function assertStaging(configName: string): void {
   if (TEST_ENV === 'prod') {
-    throw new Error(`${configName} hanya untuk staging. Di prod hanya sanity test: npm run test:sanity:prod`);
+    throw new Error(`${configName} hanya untuk staging. Di prod hanya sanity test: npm run test:prod:sanity`);
   }
 }
 

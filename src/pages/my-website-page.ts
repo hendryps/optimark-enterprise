@@ -137,10 +137,12 @@ export class MyWebsitePage extends BasePage {
     return this.page.getByRole('textbox', { name: /Website Name/ });
   }
 
+  /** Kotak "Description" di form buat website. */
   get descriptionInput(): Locator {
     return this.page.getByRole('textbox', { name: /^Description/ });
   }
 
+  /** Kotak subdomain (placeholder "my-store"). */
   get subdomainInput(): Locator {
     return this.page.getByPlaceholder('my-store');
   }
@@ -150,30 +152,37 @@ export class MyWebsitePage extends BasePage {
     return this.page.getByText(/^Step \d of \d$/);
   }
 
+  /** Tombol "Create Website". */
   get createButton(): Locator {
     return this.buttonExact('Create Website');
   }
 
+  /** Tombol "Choose Template Style" (alur buat website dari template). */
   get chooseStyleButton(): Locator {
     return this.buttonExact('Choose Template Style');
   }
 
+  /** Tombol "Generate Template". */
   get generateTemplateButton(): Locator {
     return this.buttonExact('Generate Template');
   }
 
+  /** Tombol "Continue to AI Prompt" (alur buat website dengan AI). */
   get continueAiButton(): Locator {
     return this.buttonExact('Continue to AI Prompt');
   }
 
+  /** Tombol "Generate with AI". */
   get generateAiButton(): Locator {
     return this.buttonExact('Generate with AI');
   }
 
+  /** Tombol "Cancel" di form. */
   get cancelButton(): Locator {
     return this.page.getByRole('main').getByRole('button', { name: 'Cancel', exact: true });
   }
 
+  /** Tombol "Back" di form. */
   get backButton(): Locator {
     return this.page.getByRole('main').getByRole('button', { name: 'Back', exact: true });
   }
@@ -276,14 +285,17 @@ export class MyWebsitePage extends BasePage {
     return this.page.getByRole('main').getByRole('textbox').first();
   }
 
+  /** Tombol "Save Subdomain" di Settings website. */
   get saveSubdomainButton(): Locator {
     return this.buttonExact('Save Subdomain');
   }
 
+  /** Kotak custom domain (placeholder "www.example.com"). */
   get domainInput(): Locator {
     return this.page.getByPlaceholder('www.example.com');
   }
 
+  /** Tombol "Add" untuk menambah custom domain. */
   get addDomainButton(): Locator {
     return this.page.getByRole('main').getByRole('button', { name: 'Add', exact: true });
   }

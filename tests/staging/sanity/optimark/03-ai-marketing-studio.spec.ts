@@ -7,7 +7,7 @@ import path from 'node:path';
 import { ROOT, env } from '../../../../src/config/env';
 import { expectHealthy } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 const sampleImage = () => ({
   name: 'sample.jpg',

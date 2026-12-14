@@ -15,7 +15,7 @@
  * Akun yang dipakai = akun dummy Mailsac (fixture `verifiedUser`), BUKAN akun QA utama, jadi password
  * akun utama aman. Akun dibuat otomatis kalau belum ada (daftar + verifikasi lewat email).
  *
- * Menjalankan:  npx playwright test e2e/auth/reset-password.spec.ts
+ * Menjalankan:  npm run test:staging:e2e -- tests/staging/e2e/auth/reset-password.spec.ts
  */
 import { env } from '../../../../src/config/env';
 import { expect, test } from '../../../../src/fixtures';

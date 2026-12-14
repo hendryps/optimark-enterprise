@@ -10,7 +10,7 @@ import { ROOT } from '../../../../src/config/env';
 import { ImageGeneratorPage } from '../../../../src/pages/image-generator-page';
 import { expectHealthy, pick, requiredMessage } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 import type { PboPage } from '../../../../src/pages/pbo-page';
 
 const id = stamp();

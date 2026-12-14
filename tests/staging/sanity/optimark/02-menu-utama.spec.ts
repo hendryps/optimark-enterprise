@@ -10,7 +10,7 @@ import { PERIODS, QUICK_ACCESS, type PeriodKey } from '../../../../src/pages/das
 import { MEDIA_CATEGORIES } from '../../../../src/pages/media-library-page';
 import { expectHealthy, trackConsoleErrors } from '../../../../src/utils/sanity';
 import { rx, rxExact } from '../../../../src/utils/text';
-import { expect, stamp, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, stamp, tc, test } from '../../../../src/fixtures';
 
 /** Kartu (elemen terdekat yang punya tombol) yang memuat teks `text`, mis. kartu media atau persona. */
 function cardOf(page: Page, text: string): Locator {

@@ -7,7 +7,7 @@
  *   test('REG-02 registrasi Google', meta({ skip: 'Butuh akun Google baru' }), async () => {});
  *   test('ASST-02 kirim dengan tombol', meta({ tokens: true, bug: 'Caption tidak selesai' }), async ({ assistant }) => { ... });
  *
- *   npx playwright test --grep "LOGIN-02"
+ *   npm run test:staging:e2e -- --grep "LOGIN-02"
  */
 
 /** Pilihan tambahan untuk sebuah test case (semuanya opsional). */
@@ -19,9 +19,9 @@ export interface CaseOptions {
   bug?: string;
   /** Bug yang muncul tidak konsisten: hanya dicatat sebagai catatan, test tidak diharapkan gagal. */
   flakyBug?: string;
-  /** Test memakai token AI asli. Tidak ikut run default (lihat `npm run test:tokens`). */
+  /** Test memakai token AI asli. Tidak ikut run default (lihat `npm run test:staging:e2e:tokens`). */
   tokens?: boolean;
-  /** Test mengubah/menghapus data permanen. Tidak ikut run default (lihat `npm run test:destructive`). */
+  /** Test mengubah/menghapus data permanen. Tidak ikut run default (lihat `npm run test:staging:e2e:destructive`). */
   destructive?: boolean;
 }
 

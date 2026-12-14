@@ -2,7 +2,7 @@
  * Video Generator (VID-01 .. VID-41) — sheet "e2e-video generator".
  *
  * Sama seperti Image Generator: akun QA saldo 0 sehingga test yang menghasilkan video memakai
- * fixture `funded` + `tokens: true` (jalankan sengaja dengan `npm run test:tokens`). Konfigurasi video
+ * fixture `funded` + `tokens: true` (jalankan sengaja dengan `npm run test:staging:e2e:tokens`). Konfigurasi video
  * di staging: Model (Seedance 2.0), Orientation, Resolution, Duration, dan toggle Audio.
  */
 import { expect, meta, test } from '../../../../src/fixtures';

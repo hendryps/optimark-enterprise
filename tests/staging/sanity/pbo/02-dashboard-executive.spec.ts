@@ -4,7 +4,7 @@
  */
 import { expectDownload, expectHealthy, optionsOf, pick } from '../../../../src/utils/sanity';
 import { firstInt, rx, rxExact } from '../../../../src/utils/text';
-import { expect, tc, test } from '../../../../src/fixtures/sanity';
+import { expect, tc, test } from '../../../../src/fixtures';
 import type { PboPage } from '../../../../src/pages/pbo-page';
 
 /** Angka pada kartu berlabel `label` (paragraf/teks angka pertama setelah label). */
